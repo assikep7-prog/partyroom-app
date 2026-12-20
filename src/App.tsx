@@ -1,230 +1,155 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState } from 'react'
+import { supabase } from './supabaseClient'
+type Lang = 'fr'|'en'|'es'
+type Page = 'home'|'games'|'create'|'lobby'|'play'|'results'|'packs'|'payment'|'help'|'terms'|'privacy'|'contact'|'login'|'signup'|'account'
+type Pack = 'Gratuit'|'Soirée'|'Premium'
+type PayMethod = 'mobile'|'card'
 
-function App() {
-  const [page, setPage] = useState("accueil")
-
-  useEffect(() => {
-    const isApple = /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)
-    document.documentElement.setAttribute("data-platform", isApple ? "ios" : "android")
-  }, [])
-
-  return (
-    <div style={{ background: "#F2F4F8", padding: "20px", minHeight: "100vh" }}>
-
-      <div className="hero-black">
-        <div className="hero-header">
-          <div className="logo" onClick={() => setPage("accueil")} style={{ cursor: "pointer" }}>
-            <img src="/logo.png" alt="PartyRoom" style={{ width: "32px", height: "32px", borderRadius: "8px" }} />
-            <span>PartyRoom</span>
-          </div>
-          <div className="hero-nav">
-            <span onClick={() => setPage("jeux")}>Les jeux</span>
-            <span onClick={() => setPage("packs")}>Packs</span>
-            <span onClick={() => setPage("aide")}>Aide</span>
-          </div>
-          <button className="btn-white" onClick={() => setPage("compte")}>Compte</button>
-        </div>
-
-        {page === "accueil" && (
-          <div className="hero-content">
-            <div className="hero-left">
-              <p className="badge">EN DIRECT - JEUX ENTRE AMIS</p>
-              <h1>Une bonne soirée<br />commence ici.</h1>
-              <p className="subtitle">Crée une salle, partage un code, joue avec tes amis.</p>
-              <div>
-                <button className="btn-white" onClick={() => setPage("creer")}>Créer une salle →</button>
-                <button className="btn-outline" onClick={() => setPage("rejoindre")}>Rejoindre ▶</button>
-              </div>
-            </div>
-            <div className="hero-visual">
-              <div className="qr-card">
-                <p style={{ fontSize: "12px", color: "#6B7280" }}>SALLE - CODE : <b style={{ color: "#000" }}>X7K9P2</b></p>
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://partyroom.app/join/X7K9P2" alt="QR" />
-                <p style={{ fontSize: "12px" }}><b>Le mot caché</b> - 4 joueurs</p>
-                <p style={{ fontSize: "11px", color: "#9CA3AF" }}>Sur mobile : scanne. Sur ordi : tape le code.</p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {page === "jeux" && (
-  <div className="page-content">
-    <h1>Les jeux</h1>
-    <p className="subtitle">Choisis ton jeu, crée ta salle, invite tes amis.</p>
-
-    <div className="jeux-list">
-
-      <div className="jeu-card">
-        <div className="jeu-top">
-          <h3>La réponse inattendue</h3>
-          <span className="jeu-badge">Le plus drôle</span>
-        </div>
-        <p className="jeu-desc">Une question est posée. Tout le monde répond. Le but : deviner qui a écrit quelle réponse.</p>
-        <p className="jeu-info">3 à 8 joueurs • 5 manches • 10 min</p>
-        <p className="jeu-exemple">Exemple : "Si Eric était un animal, ce serait quoi ?"</p>
-        <button className="btn-white" onClick={() => setPage("creer")}>Jouer →</button>
-      </div>
-
-      <div className="jeu-card">
-        <div className="jeu-top">
-          <h3>Qui connaît le groupe ?</h3>
-          <span className="jeu-badge">Le plus complice</span>
-        </div>
-        <p className="jeu-desc">Des questions sur le groupe. Qui connaît le mieux ses amis ? Celui qui a le plus de bonnes réponses gagne.</p>
-        <p className="jeu-info">3 à 8 joueurs • 5 manches • 10 min</p>
-        <p className="jeu-exemple">Exemple : "Qui arrive toujours en retard ?"</p>
-        <button className="btn-white" onClick={() => setPage("creer")}>Jouer →</button>
-      </div>
-
-      <div className="jeu-card">
-        <div className="jeu-top">
-          <h3>Le mot caché</h3>
-          <span className="jeu-badge">Le plus tendu</span>
-        </div>
-        <p className="jeu-desc">Tout le monde a le même mot sauf une personne. Trouvez l'imposteur avant la fin des manches.</p>
-        <p className="jeu-info">3 à 8 joueurs • 5 manches • 12 min</p>
-        <p className="jeu-exemple">Exemple : Mot secret : "Plage" - Trouve qui ne l'a pas.</p>
-        <button className="btn-white" onClick={() => setPage("creer")}>Jouer →</button>
-      </div>
-
-    </div>
-  </div>
-)}
-
-   {page === "packs" && (
-  <div className="page-content">
-    <h1>Packs</h1>
-    <p className="subtitle">Choisis ton pack et débloque plus de jeux.</p>
-
-    <div className="games">
-      <div className="game-card">
-        <h3>Gratuit</h3>
-        <p style={{fontSize: "32px", fontWeight: "800", margin: "12px 0"}}>0 F</p>
-        <p>1 jeu</p>
-        <p>3 à 8 joueurs</p>
-        <p>3 manches</p>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF", marginTop: "16px"}}>Commencer</button>
-      </div>
-
-      <div className="game-card" style={{background: "#0A0A0A", color: "#FFF"}}>
-        <span style={{background: "#FFF", color: "#000", padding: "6px 12px", borderRadius: "9999px", fontSize: "12px", fontWeight: "700"}}>LE PLUS POPULAIRE</span>
-        <h3 style={{marginTop: "16px"}}>Soirée</h3>
-        <p style={{fontSize: "32px", fontWeight: "800", margin: "12px 0"}}>1 000 F</p>
-        <p>3 jeux</p>
-        <p>3 à 8 joueurs</p>
-        <p>5 manches</p>
-        <button className="btn-white" style={{marginTop: "16px"}}>Choisir Soirée →</button>
-      </div>
-
-      <div className="game-card">
-        <h3>Illimité</h3>
-        <p style={{fontSize: "32px", fontWeight: "800", margin: "12px 0"}}>2 500 F</p>
-        <p>Tous les jeux</p>
-        <p>Jusqu'à 12 joueurs</p>
-        <p>Manches illimitées</p>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF", marginTop: "16px"}}>Choisir Illimité</button>
-      </div>
-    </div>
-  </div>
-)}
-
- {page === "aide" && (
-  <div className="page-content">
-    <h1>Aide</h1>
-    <p className="subtitle">Comment jouer en 3 étapes.</p>
-
-    <div className="jeux-list">
-      <div className="jeu-card">
-        <h3>1. Crée une salle</h3>
-        <p className="jeu-desc">Clique sur Créer une salle, choisis ton jeu. Tu reçois un code et un QR.</p>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF"}} onClick={() => setPage("creer")}>Créer une salle →</button>
-      </div>
-
-      <div className="jeu-card">
-        <h3>2. Invite tes amis</h3>
-        <p className="jeu-desc">Sur téléphone : ils scannent ton QR. Sur ordinateur : ils tapent ton code, comme X7K9P2.</p>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF"}} onClick={() => setPage("rejoindre")}>Rejoindre une salle →</button>
-      </div>
-
-      <div className="jeu-card">
-        <h3>3. Joue et rigole</h3>
-        <p className="jeu-desc">Quand tout le monde est prêt, lance la partie. Le gagnant est celui qui a le plus de points à la fin.</p>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF"}} onClick={() => setPage("jeux")}>Voir les jeux →</button>
-      </div>
-    </div>
-  </div>
-)}
-      {page === "creer" && (
-  <div className="page-content">
-    <h1>Créer une salle</h1>
-    <p className="subtitle">Choisis ton jeu et partage ta salle.</p>
-    <div className="jeu-card">
-      <p style={{margin: "0 0 8px", fontSize: "13px", color: "#6B7280"}}>1. TON JEU</p>
-      <h3 style={{margin: "0 0 16px"}}>Le mot caché</h3>
-      <p style={{margin: "0 0 8px", fontSize: "13px", color: "#6B7280"}}>2. TA SALLE EST PRÊTE</p>
-      <p style={{fontSize: "28px", fontWeight: "800", margin: "0"}}>CODE : X7K9P2</p>
-      <p style={{color: "#6B7280", fontSize: "14px"}}>Partage ce code ou ce QR avec tes amis.</p>
-      <img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=https://partyroom.app/join/X7K9P2" alt="QR" style={{borderRadius: "12px"}} />
-      <div style={{marginTop: "16px"}}>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF"}}>Copier le code</button>
-        <button className="btn-white" style={{marginLeft: "12px"}} onClick={() => setPage("accueil")}>Retour à l'accueil</button>
-      </div>
-    </div>
-  </div>
-)}
-
-{page === "rejoindre" && (
-  <div className="page-content">
-    <h1>Rejoindre</h1>
-    <p className="subtitle">Tape le code de ton ami ou scanne son QR.</p>
-    <div className="jeu-card">
-      <p style={{fontSize: "13px", color: "#6B7280"}}>CODE DE LA SALLE</p>
-      <input placeholder="Ex : X7K9P2" style={{padding: "14px", borderRadius: "9999px", border: "1px solid #E5E7EB", width: "100%", maxWidth: "320px", fontSize: "16px", textAlign: "center"}} />
-      <div style={{marginTop: "16px"}}>
-        <button className="btn-white" style={{background: "#0A0A0A", color: "#FFF"}}>Rejoindre la salle →</button>
-      </div>
-      <p style={{color: "#6B7280", fontSize: "14px", marginTop: "16px"}}>Ou ouvre ton appareil photo et scanne le QR de ton ami.</p>
-    </div>
-  </div>
-)}
-       
-        {page === "compte" && (
-          <div className="page-content">
-            <h1>Compte</h1>
-            <p className="subtitle">Ton profil et tes parties.</p>
-
-            <div className="jeu-card">
-              <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                <div style={{ width: "56px", height: "56px", borderRadius: "50%", background: "#0A0A0A", color: "#FFF", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "22px", fontWeight: "800" }}>E</div>
-                <div>
-                  <h3 style={{ margin: "0" }}>Eric</h3>
-                  <p style={{ margin: "4px 0 0", color: "#6B7280", fontSize: "14px" }}>Joueur PartyRoom • Pack Gratuit</p>
-                </div>
-              </div>
-
-              <div style={{ display: "flex", gap: "12px", marginTop: "20px" }}>
-                <div style={{ background: "#F2F4F8", borderRadius: "16px", padding: "16px", flex: 1, textAlign: "center" }}>
-                  <p style={{ fontSize: "22px", fontWeight: "800", margin: "0" }}>12</p>
-                  <p style={{ fontSize: "13px", color: "#6B7280", margin: "4px 0 0" }}>Parties jouées</p>
-                </div>
-                <div style={{ background: "#F2F4F8", borderRadius: "16px", padding: "16px", flex: 1, textAlign: "center" }}>
-                  <p style={{ fontSize: "22px", fontWeight: "800", margin: "0" }}>4</p>
-                  <p style={{ fontSize: "13px", color: "#6B7280", margin: "4px 0 0" }}>Victoires</p>
-                </div>
-                <div style={{ background: "#F2F4F8", borderRadius: "16px", padding: "16px", flex: 1, textAlign: "center" }}>
-                  <p style={{ fontSize: "22px", fontWeight: "800", margin: "0" }}>8</p>
-                  <p style={{ fontSize: "13px", color: "#6B7280", margin: "4px 0 0" }}>Amis</p>
-                </div>
-              </div>
-
-              <button className="btn-white" style={{ background: "#0A0A0A", color: "#FFF", marginTop: "20px" }} onClick={() => setPage("packs")}>Passer au Pack Soirée →</button>
-            </div>
-          </div>
-        )}
-
-      </div>
-    </div>
-  )
+const T:any = {
+fr:{home:'Accueil',games:'Jeux',packs:'Packs',help:'Aide',login:'Connexion',logout:'Déconnexion',account:'Mon compte',heroTitle:'Tes soirées. Tes règles. Tes fous rires.',heroSub:'Crée une salle, partage ton code, joue avec tes amis.',createGame:'Créer une partie',seeGames:'Voir les jeux',popular:'Jeux populaires',how:'Comment ça marche ?',step1:'1. Crée ta salle',step1d:'Choisis tes jeux et tes paramètres.',step2:'2. Invite tes amis',step2d:'Partage ton code ou ton lien.',step3:'3. Joue et ris',step3d:'Réponds, vote, découvre les résultats.',why:'Pourquoi PartyRoom ?',why1:'Jusqu’à 10 joueurs',why1d:'Petit ou grand groupe.',why2:'Sans installation',why2d:'Directement dans le navigateur.',why3:'Packs adaptés',why3d:'Choisis le pack qui te convient.',why4:'Contrôle total',why4d:'L’hôte gère la salle.',ready:'Prêt à lancer ta soirée ?',createFree:'Créer une partie gratuitement',downloadApp:'Télécharger l’application',downloadHelp:'Sur Android : Menu ⋮ > Installer l’application. Sur iPhone : Partager > Sur l’écran d’accueil.',chooseGame:'Choisis ton jeu',search:'Rechercher un jeu...',noGame:'Aucun jeu pour ces filtres.',choose:'Choisir',createTitle:'Créer une partie',roomName:'Nom du salon',roomNamePh:'Ex : Soirée du samedi',hostPseudo:'Pseudo de l’hôte',hostPseudoPh:'Ton pseudo',maxPlayers:'Nombre de joueurs max',rounds:'Nombre de manches',chooseGames:'Choisis tes jeux',preview:'Aperçu',codeWill:'Le code sera généré à la création.',createRoom:'Créer la salle',backGames:'Retour aux jeux',joinTitle:'Rejoindre une salle',joinCode:'Code de la salle (6 caractères)',yourPseudo:'Ton pseudo',join:'Rejoindre',lobby:'Salle d’attente',roomCode:'Code de la salle',copyCode:'Copier le code',copyLink:'Copier le lien',shareWa:'Partager WhatsApp',players:'Joueurs',settings:'Paramètres',start:'Démarrer la partie',quitLobby:'Quitter le salon',waitingHost:'En attente de l’hôte...',round:'Manche',turn:'Tour de :',secretZone:'Zone secrète',hide:'Masquer',show:'Afficher',secretHidden:'••••••••••',secretText:'Question secrète affichée pour la partie en cours. Ne la montre à personne.',yourAnswer:'Ta réponse',answerPh:'Écris ta réponse...',skip:'Passer',validate:'Valider',pauseTimer:'Pause timer',startTimer:'Lancer timer',voteSecret:'Voter (secret)',voteHidden:'Caché avant révélation.',voteBtn:'Voter',liveRank:'Classement en direct',gameOver:'Partie terminée !',winner:'Vainqueur :',answers:'Réponses',roundsPlayed:'Manches jouées',votes:'Votes',ranking:'Classement',replay:'Rejouer',changeGame:'Changer de jeu',backLobby:'Retour au salon',currentPack:'Ton pack actuel :',current:'Pack actuel',choosePack:'Choisir',faq:'Questions fréquentes',faq1q:'Mes amis doivent-ils payer ?',faq1a:'Non. Seul l’hôte qui choisit un pack payant paie. Les invités rejoignent gratuitement.',faq2q:'Comment rejoindre une salle ?',faq2a:'Avec le code ou le lien partagé par l’hôte, puis ton pseudo.',payment:'Paiement — Pack',backPacks:'← Retour aux Packs',summary:'Récapitulatif',chosenPack:'Pack choisi :',priceNote:'Le prix exact sera affiché et confirmé avant le paiement.',payMethod:'Moyen de paiement',mobileMoney:'Mobile Money',card:'Carte bancaire',operator:'Opérateur',phone:'Numéro de téléphone',cardNum:'Numéro de carte',cardName:'Nom sur la carte',pay:'Payer',helpTitle:'Aide',whyPrice:'Pourquoi ce prix ?',whyPriceD:'Les packs payants permettent de débloquer plus de jeux et de faire vivre PartyRoom. Les invités rejoignent toujours gratuitement.',rules:'Règles de communauté',rulesD:'Respecte les autres joueurs. Pas d’insultes, pas de contenu inapproprié. L’hôte peut exclure un joueur.',contactD:'Décris ton problème et envoie-le depuis ton application de messagerie habituelle.',contactBtn:'Contacter le support',loginTitle:'Se connecter',email:'Email',password:'Mot de passe',forgot:'Mot de passe oublié ?',noAccount:'Pas encore de compte ? Créer un compte',google:'Continuer avec Google',signupTitle:'Créer un compte',pseudo:'Pseudo',createAccount:'Créer un compte',hasAccount:'Déjà un compte ? Se connecter',language:'Langue',chooseLang:'Choisis ta langue',conditions:'Conditions',privacy:'Confidentialité',packLabel:'Pack :',gamesShown:'jeux affichés',totalGames:'20 jeux au total',enterEmailFirst:'Entre ton email d’abord.',resetSent:'Email de réinitialisation envoyé si ce compte existe.',accountCreated:'Compte créé. Vérifie ton email si demandé, puis connecte-toi.',completeFields:'Complète : nom du salon, pseudo, et au moins 1 jeu.',minPlayers:'Il faut au moins 2 joueurs pour démarrer.',codePseudoReq:'Code + pseudo requis.',enterPhone:'Entre ton numéro.',completeCard:'Complète les infos de carte.',payRecorded:'Demande de paiement enregistrée. Le paiement réel sera confirmé par ton opérateur / ta banque.',copyCodeDone:'Code copié : ',linkCopied:'Lien copié.',faqCamQ:'Faut-il caméra ou micro ?',faqCamA:'Non. Tout se joue avec du texte, des votes et des réponses.',faqJoinQ:'Comment rejoindre une salle ?',faqJoinA:'Avec le code ou le lien partagé par l’hôte, puis ton pseudo.',faqPlayersQ:'Combien de joueurs ?',faqPlayersA:'Selon le jeu, généralement de 3 à 10 joueurs.',contact:'Contacter le support',emailLabel:'Email :',whatsappLabel:'WhatsApp Messenger :',scanJoin:'Scanne pour rejoindre la salle',host:'(Hôte)'},
+en:{home:'Home',games:'Games',packs:'Packs',help:'Help',login:'Log in',logout:'Log out',account:'My account',heroTitle:'Your parties. Your rules. Your laughs.',heroSub:'Create a room, share your code, play with your friends.',createGame:'Create a game',seeGames:'See games',popular:'Popular games',how:'How does it work?',step1:'1. Create your room',step1d:'Choose your games and settings.',step2:'2. Invite your friends',step2d:'Share your code or link.',step3:'3. Play and laugh',step3d:'Answer, vote, see results.',why:'Why PartyRoom?',why1:'Up to 10 players',why1d:'Small or large group.',why2:'No install',why2d:'Directly in the browser.',why3:'Adapted packs',why3d:'Choose the pack that suits you.',why4:'Full control',why4d:'The host manages the room.',ready:'Ready to start your party?',createFree:'Create a game for free',downloadApp:'Download the app',downloadHelp:'On Android: Menu > Install app. On iPhone: Share > Add to Home Screen.',chooseGame:'Choose your game',search:'Search a game...',noGame:'No game for these filters.',choose:'Choose',createTitle:'Create a game',roomName:'Room name',roomNamePh:'Ex: Saturday night',hostPseudo:'Host nickname',hostPseudoPh:'Your nickname',maxPlayers:'Max players',rounds:'Number of rounds',chooseGames:'Choose your games',preview:'Preview',codeWill:'The code will be generated on creation.',createRoom:'Create room',backGames:'Back to games',joinTitle:'Join a room',joinCode:'Room code (6 characters)',yourPseudo:'Your nickname',join:'Join',lobby:'Waiting room',roomCode:'Room code',copyCode:'Copy code',copyLink:'Copy link',shareWa:'Share on WhatsApp',players:'Players',settings:'Settings',start:'Start game',quitLobby:'Leave room',waitingHost:'Waiting for host...',round:'Round',turn:'Turn of:',secretZone:'Secret zone',hide:'Hide',show:'Show',secretHidden:'••••••••••',secretText:'Secret question shown for the current game. Do not show it to anyone.',yourAnswer:'Your answer',answerPh:'Write your answer...',skip:'Skip',validate:'Validate',pauseTimer:'Pause timer',startTimer:'Start timer',voteSecret:'Vote (secret)',voteHidden:'Hidden before reveal.',voteBtn:'Vote',liveRank:'Live ranking',gameOver:'Game over!',winner:'Winner:',answers:'Answers',roundsPlayed:'Rounds played',votes:'Votes',ranking:'Ranking',replay:'Play again',changeGame:'Change game',backLobby:'Back to lobby',currentPack:'Your current pack:',current:'Current pack',choosePack:'Choose',faq:'Frequently asked questions',faq1q:'Do my friends have to pay?',faq1a:'No. Only the host who chooses a paid pack pays. Guests join for free.',faq2q:'How to join a room?',faq2a:'With the code or link shared by the host, then your nickname.',payment:'Payment — Pack',backPacks:'← Back to Packs',summary:'Summary',chosenPack:'Chosen pack:',priceNote:'The exact price will be shown and confirmed before payment.',payMethod:'Payment method',mobileMoney:'Mobile Money',card:'Bank card',operator:'Operator',phone:'Phone number',cardNum:'Card number',cardName:'Name on card',pay:'Pay',helpTitle:'Help',whyPrice:'Why this price?',whyPriceD:'Paid packs unlock more games and features, and keep PartyRoom alive. Guests always join for free.',rules:'Community rules',rulesD:'Respect other players. No insults, no inappropriate content. The host can remove a player if needed.',contactD:'Describe your issue and send it from your usual messaging app.',contactBtn:'Contact support',loginTitle:'Log in',email:'Email',password:'Password',forgot:'Forgot password?',noAccount:'No account yet? Create an account',google:'Continue with Google',signupTitle:'Create an account',pseudo:'Nickname',createAccount:'Create an account',hasAccount:'Already have an account? Log in',language:'Language',chooseLang:'Choose your language',conditions:'Terms',privacy:'Privacy',packLabel:'Pack:',gamesShown:'games shown',totalGames:'20 games total',enterEmailFirst:'Enter your email first.',resetSent:'Reset email sent if this account exists.',accountCreated:'Account created. Check your email if asked, then log in.',completeFields:'Complete: room name, nickname, and at least 1 game.',minPlayers:'At least 2 players are needed to start.',codePseudoReq:'Code + nickname required.',enterPhone:'Enter your number.',completeCard:'Complete card info.',payRecorded:'Payment request saved. Real payment will be confirmed by your operator / bank.',copyCodeDone:'Code copied: ',linkCopied:'Link copied.',faqCamQ:'Do I need camera or mic?',faqCamA:'No. Everything is played with text, votes and answers.',faqJoinQ:'How to join a room?',faqJoinA:'With the code or link shared by the host, then your nickname.',faqPlayersQ:'How many players?',faqPlayersA:'Depending on the game, usually 3 to 10 players.',contact:'Contact support',emailLabel:'Email:',whatsappLabel:'WhatsApp Messenger:',scanJoin:'Scan to join the room',host:'(Host)'},
+es:{home:'Inicio',games:'Juegos',packs:'Packs',help:'Ayuda',login:'Iniciar sesión',logout:'Cerrar sesión',account:'Mi cuenta',heroTitle:'Tus fiestas. Tus reglas. Tus risas.',heroSub:'Crea una sala, comparte tu código, juega con tus amigos.',createGame:'Crear una partida',seeGames:'Ver juegos',popular:'Juegos populares',how:'¿Cómo funciona?',step1:'1. Crea tu sala',step1d:'Elige tus juegos y ajustes.',step2:'2. Invita a tus amigos',step2d:'Comparte tu código o enlace.',step3:'3. Juega y ríe',step3d:'Responde, vota, ve los resultados.',why:'¿Por qué PartyRoom?',why1:'Hasta 10 jugadores',why1d:'Grupo pequeño o grande.',why2:'Sin instalación',why2d:'Directamente en el navegador.',why3:'Packs adaptados',why3d:'Elige el pack que te convenga.',why4:'Control total',why4d:'El anfitrión gestiona la sala.',ready:'¿Listo para empezar tu fiesta?',createFree:'Crear una partida gratis',downloadApp:'Descargar la app',downloadHelp:'En Android: Menú > Instalar app. En iPhone: Compartir > Añadir a pantalla de inicio.',chooseGame:'Elige tu juego',search:'Buscar un juego...',noGame:'Ningún juego para estos filtros.',choose:'Elegir',createTitle:'Crear una partida',roomName:'Nombre de la sala',roomNamePh:'Ej: Sábado por la noche',hostPseudo:'Apodo del anfitrión',hostPseudoPh:'Tu apodo',maxPlayers:'Jugadores máximos',rounds:'Número de rondas',chooseGames:'Elige tus juegos',preview:'Vista previa',codeWill:'El código se generará al crear.',createRoom:'Crear sala',backGames:'Volver a juegos',joinTitle:'Unirse a una sala',joinCode:'Código de sala (6 caracteres)',yourPseudo:'Tu apodo',join:'Unirse',lobby:'Sala de espera',roomCode:'Código de sala',copyCode:'Copiar código',copyLink:'Copiar enlace',shareWa:'Compartir en WhatsApp',players:'Jugadores',settings:'Ajustes',start:'Empezar partida',quitLobby:'Salir de la sala',waitingHost:'Esperando al anfitrión...',round:'Ronda',turn:'Turno de:',secretZone:'Zona secreta',hide:'Ocultar',show:'Mostrar',secretHidden:'••••••••••',secretText:'Pregunta secreta mostrada para la partida actual. No se la muestres a nadie.',yourAnswer:'Tu respuesta',answerPh:'Escribe tu respuesta...',skip:'Saltar',validate:'Validar',pauseTimer:'Pausar temporizador',startTimer:'Iniciar temporizador',voteSecret:'Votar (secreto)',voteHidden:'Oculto antes de revelar.',voteBtn:'Votar',liveRank:'Clasificación en vivo',gameOver:'¡Partida terminada!',winner:'Ganador:',answers:'Respuestas',roundsPlayed:'Rondas jugadas',votes:'Votos',ranking:'Clasificación',replay:'Jugar de nuevo',changeGame:'Cambiar de juego',backLobby:'Volver a la sala',currentPack:'Tu pack actual:',current:'Pack actual',choosePack:'Elegir',faq:'Preguntas frecuentes',faq1q:'¿Mis amigos deben pagar?',faq1a:'No. Solo el anfitrión que elige un pack de pago paga. Los invitados se unen gratis.',faq2q:'¿Cómo unirse a una sala?',faq2a:'Con el código o enlace compartido por el anfitrión, luego tu apodo.',payment:'Pago — Pack',backPacks:'← Volver a Packs',summary:'Resumen',chosenPack:'Pack elegido:',priceNote:'El precio exacto se mostrará y confirmará antes del pago.',payMethod:'Método de pago',mobileMoney:'Dinero móvil',card:'Tarjeta bancaria',operator:'Operador',phone:'Número de teléfono',cardNum:'Número de tarjeta',cardName:'Nombre en la tarjeta',pay:'Pagar',helpTitle:'Ayuda',whyPrice:'¿Por qué este precio?',whyPriceD:'Los packs de pago desbloquean más juegos y funciones, y mantienen vivo PartyRoom. Los invitados siempre se unen gratis.',rules:'Reglas de comunidad',rulesD:'Respeta a los demás jugadores. Sin insultos, sin contenido inapropiado. El anfitrión puede expulsar a un jugador si hay problema.',contactD:'Describe tu problema y envíalo desde tu app de mensajería habitual.',contactBtn:'Contactar soporte',loginTitle:'Iniciar sesión',email:'Correo',password:'Contraseña',forgot:'¿Olvidaste tu contraseña?',noAccount:'¿Aún no tienes cuenta? Crear una cuenta',google:'Continuar con Google',signupTitle:'Crear una cuenta',pseudo:'Apodo',createAccount:'Crear una cuenta',hasAccount:'¿Ya tienes cuenta? Iniciar sesión',language:'Idioma',chooseLang:'Elige tu idioma',conditions:'Condiciones',privacy:'Privacidad',packLabel:'Pack:',gamesShown:'juegos mostrados',totalGames:'20 juegos en total',enterEmailFirst:'Introduce tu correo primero.',resetSent:'Correo de restablecimiento enviado si esta cuenta existe.',accountCreated:'Cuenta creada. Revisa tu correo si se te pide, luego inicia sesión.',completeFields:'Completa: nombre de sala, apodo, y al menos 1 juego.',minPlayers:'Se necesitan al menos 2 jugadores para empezar.',codePseudoReq:'Código + apodo requeridos.',enterPhone:'Introduce tu número.',completeCard:'Completa los datos de la tarjeta.',payRecorded:'Solicitud de pago guardada. El pago real será confirmado por tu operador / banco.',copyCodeDone:'Código copiado: ',linkCopied:'Enlace copiado.',faqCamQ:'¿Necesito cámara o micrófono?',faqCamA:'No. Todo se juega con texto, votos y respuestas.',faqJoinQ:'¿Cómo unirse a una sala?',faqJoinA:'Con el código o enlace compartido por el anfitrión, luego tu apodo.',faqPlayersQ:'¿Cuántos jugadores?',faqPlayersA:'Según el juego, normalmente de 3 a 10 jugadores.',contact:'Contactar soporte',emailLabel:'Correo:',whatsappLabel:'WhatsApp Messenger:',scanJoin:'Escanea para unirte a la sala',host:'(Anfitrión)'}
 }
 
-export default App
+// --- TRADUCTION JEUX : tout sauf PartyRoom ---
+const TRAD_JEU:any = {
+'Qui est le menteur ?':{en:'Who is the liar?',es:'¿Quién es el mentiroso?',descEn:'Each player gives a clue, one is lying. Find him!',descEs:'Cada jugador da una pista, uno miente. ¡Encuéntralo!'},
+"L'Intrus invisible":{en:'The Invisible Intruder',es:'El Intruso invisible',descEn:'One player does not know the secret word. Unmask him!',descEs:'Un jugador no conoce la palabra secreta. ¡Descúbrelo!'},
+'Le Dilemme impossible':{en:'The Impossible Dilemma',es:'El Dilema imposible',descEn:'Choose between two impossible choices and defend it!',descEs:'Elige entre dos opciones imposibles y defiéndela!'},
+'Réponds en 5 secondes':{en:'Answer in 5 seconds',es:'Responde en 5 segundos',descEn:'Answer fast before the time runs out!',descEs:'¡Responde rápido antes de que se acabe el tiempo!'},
+'Le Mot interdit':{en:'The Forbidden Word',es:'La Palabra prohibida',descEn:'Make them guess without saying the forbidden word!',descEs:'¡Haz que adivinen sin decir la palabra prohibida!'},
+'Le Tribunal des Amis':{en:'The Friends Court',es:'El Tribunal de Amigos',descEn:'Defend yourself in front of your friends, they judge!',descEs:'¡Defiéndete ante tus amigos, ellos juzgan!'},
+'Ne ris surtout pas':{en:'Do not laugh',es:'No te rías',descEn:'Try not to laugh at the challenges!',descEs:'¡Intenta no reírte con los retos!'},
+"L'Acteur catastrophique":{en:'The Catastrophic Actor',es:'El Actor catastrófico',descEn:'Act it out, the others must guess!',descEs:'¡Actúalo, los demás deben adivinar!'},
+'Qui est le plus susceptible ?':{en:'Who is the most sensitive?',es:'¿Quién es el más susceptible?',descEn:'Vote for who is the most...',descEs:'Vota por quién es el más...'},
+'Sans filtre':{en:'No filter',es:'Sin filtro',descEn:'Answer with total honesty, no filter!',descEs:'¡Responde con total honestidad, sin filtro!'},
+'Avoue ou défends-toi':{en:'Confess or defend yourself',es:'Confiesa o defiéndete',descEn:'Confess or defend yourself in front of everyone!',descEs:'¡Confiesa o defiéndete ante todos!'},
+'Qui a écrit ça ?':{en:'Who wrote that?',es:'¿Quién escribió eso?',descEn:'Guess who wrote each anonymous message!',descEs:'¡Adivina quién escribió cada mensaje anónimo!'},
+'Connexion secrète':{en:'Secret connection',es:'Conexión secreta',descEn:'Find your secret match!',descEs:'¡Encuentra tu pareja secreta!'},
+'Histoire détraquée':{en:'Crazy story',es:'Historia loca',descEn:'Build a crazy story together, sentence by sentence!',descEs:'¡Construid una historia loca juntos, frase a frase!'},
+'Mémoire explosive':{en:'Explosive memory',es:'Memoria explosiva',descEn:'Remember as much as you can, fast!',descEs:'¡Recuerda todo lo que puedas, rápido!'},
+'Mission Fantôme':{en:'Ghost Mission',es:'Misión Fantasma',descEn:'Complete your secret mission without being caught!',descEs:'¡Completa tu misión secreta sin que te pillen!'},
+'Double Visage':{en:'Double Face',es:'Doble Cara',descEn:'You have two faces, hide the real one!',descEs:'¡Tienes dos caras, esconde la real!'},
+'Le Vote fatal':{en:'The Fatal Vote',es:'El Voto fatal',descEn:'One vote can eliminate a player!',descEs:'¡Un voto puede eliminar a un jugador!'},
+'Le Coffre mystérieux':{en:'The Mysterious Chest',es:'El Cofre misterioso',descEn:'Open the chest together by solving clues!',descEs:'¡Abrid el cofre juntos resolviendo pistas!'},
+'Détective mental':{en:'Mind Detective',es:'Detective mental',descEn:'Read minds and find the truth!',descEs:'¡Lee mentes y encuentra la verdad!'},
+}
+const TRAD_CAT:any = {
+'Bluff':{en:'Bluff',es:'Farol'},'Choix':{en:'Choice',es:'Elección'},'Rapidité':{en:'Speed',es:'Rapidez'},'Créativité':{en:'Creativity',es:'Creatividad'},'Débat':{en:'Debate',es:'Debate'},'Anonymat':{en:'Anonymity',es:'Anonimato'},'Complicité':{en:'Bonding',es:'Complicidad'},'Mémoire':{en:'Memory',es:'Memoria'},'Rôle secret':{en:'Secret role',es:'Rol secreto'},'Tous':{en:'All',es:'Todos'},'Humour':{en:'Humour',es:'Humor'},'Vote':{en:'Vote',es:'Voto'},'Questions':{en:'Questions',es:'Preguntas'},'Mission secrète':{en:'Secret mission',es:'Misión secreta'},'Stratégie':{en:'Strategy',es:'Estrategia'},'Coopération':{en:'Cooperation',es:'Cooperación'},'Logique':{en:'Logic',es:'Lógica'},
+}
+const tNom = (l:Lang, nom:string) => l==='fr' ? nom : (TRAD_JEU[nom]?.[l] || nom)
+const tCat = (l:Lang, cat:string) => l==='fr' ? cat : (TRAD_CAT[cat]?.[l] || cat)
+const tDesc = (l:Lang, g:any) => { if(l==='fr') return g.desc; if(l==='en') return TRAD_JEU[g.name]?.descEn || g.desc; return TRAD_JEU[g.name]?.descEs || g.desc }
+const tPackName = (l:Lang, p:string) => { if(p==='Gratuit') return l==='fr'?'Gratuit':l==='en'?'Free':'Gratis'; if(p==='Soirée') return l==='fr'?'Soirée':l==='en'?'Party':'Fiesta'; return p }
+
+const GAMES:any[] = [
+{name:'Qui est le menteur ?',cat:'Bluff',players:'3-8',time:'5-12 min',pack:'Gratuit',desc:'Chaque joueur donne un indice, un ment. Trouve-le !',imgLight:'/games/01-menteur-jour.jpg',imgDark:'/games/01-menteur-nuit.jpg'},
+{name:"L'Intrus invisible",cat:'Bluff',players:'3-8',time:'5-10 min',pack:'Gratuit',desc:'Un joueur ne connaît pas le mot secret. Démasque-le !',imgLight:'/games/02-intrus-jour.jpg',imgDark:'/games/02-intrus-nuit.jpg'},
+{name:'Le Dilemme impossible',cat:'Choix',players:'3-8',time:'5-15 min',pack:'Gratuit',desc:'Choisis entre deux choix impossibles et défends-le !',imgLight:'/games/03-dilemme-jour.jpg',imgDark:'/games/03-dilemme-nuit.jpg'},
+{name:'Réponds en 5 secondes',cat:'Rapidité',players:'3-8',time:'5-10 min',pack:'Gratuit',desc:'Réponds vite avant la fin du temps !',imgLight:'/games/04-5secondes-jour.jpg',imgDark:'/games/04-5secondes-nuit.jpg'},
+{name:'Le Mot interdit',cat:'Rapidité',players:'3-8',time:'5-15 min',pack:'Gratuit',desc:'Fais deviner sans dire le mot interdit !',imgLight:'/games/05-mot-interdit-jour.jpg',imgDark:'/games/05-mot-interdit-nuit.jpg'},
+{name:'Le Tribunal des Amis',cat:'Humour',players:'3-8',time:'8-15 min',pack:'Soirée',desc:'Défends-toi devant tes amis, ils jugent !',imgLight:'/games/06-tribunal-jour.jpg',imgDark:'/games/06-tribunal-nuit.jpg'},
+{name:'Ne ris surtout pas',cat:'Humour',players:'3-8',time:'5-10 min',pack:'Soirée',desc:'Essaie de ne pas rire !',imgLight:'/games/07-ne-ris-pas-jour.jpg',imgDark:'/games/07-ne-ris-pas-nuit.jpg'},
+{name:"L'Acteur catastrophique",cat:'Créativité',players:'3-8',time:'10-15 min',pack:'Soirée',desc:'Joue la scène, les autres doivent deviner !',imgLight:'/games/08-acteur-jour.jpg',imgDark:'/games/08-acteur-nuit.jpg'},
+{name:'Qui est le plus susceptible ?',cat:'Vote',players:'3-8',time:'5-10 min',pack:'Soirée',desc:'Vote pour celui qui est le plus...',imgLight:'/games/09-susceptible-jour.jpg',imgDark:'/games/09-susceptible-nuit.jpg'},
+{name:'Sans filtre',cat:'Questions',players:'3-8',time:'10-20 min',pack:'Soirée',desc:'Réponds en toute honnêteté, sans filtre !',imgLight:'/games/10-sans-filtre-jour.jpg',imgDark:'/games/10-sans-filtre-nuit.jpg'},
+{name:'Avoue ou défends-toi',cat:'Débat',players:'3-8',time:'8-15 min',pack:'Soirée',desc:'Avoue ou défends-toi devant tout le monde !',imgLight:'/games/11-avoue-jour.jpg',imgDark:'/games/11-avoue-nuit.jpg'},
+{name:'Qui a écrit ça ?',cat:'Anonymat',players:'3-8',time:'10-15 min',pack:'Soirée',desc:'Devine qui a écrit chaque message anonyme !',imgLight:'/games/12-qui-a-ecrit-jour.jpg',imgDark:'/games/12-qui-a-ecrit-nuit.jpg'},
+{name:'Connexion secrète',cat:'Complicité',players:'3-8',time:'10-15 min',pack:'Soirée',desc:'Trouve ta connexion secrète !',imgLight:'/games/13-connexion-jour.jpg',imgDark:'/games/13-connexion-nuit.jpg'},
+{name:'Histoire détraquée',cat:'Créativité',players:'3-8',time:'10-20 min',pack:'Soirée',desc:'Construisez une histoire folle, phrase par phrase !',imgLight:'/games/14-histoire-jour.jpg',imgDark:'/games/14-histoire-nuit.jpg'},
+{name:'Mémoire explosive',cat:'Mémoire',players:'3-8',time:'5-10 min',pack:'Soirée',desc:'Retiens un maximum, vite !',imgLight:'/games/15-memoire-jour.jpg',imgDark:'/games/15-memoire-nuit.jpg'},
+{name:'Mission Fantôme',cat:'Mission secrète',players:'4-8',time:'10-20 min',pack:'Premium',desc:'Accomplis ta mission secrète sans te faire prendre !',imgLight:'/games/16-fantome-jour.jpg',imgDark:'/games/16-fantome-nuit.jpg'},
+{name:'Double Visage',cat:'Rôle secret',players:'4-8',time:'10-15 min',pack:'Premium',desc:'Tu as deux visages, cache le vrai !',imgLight:'/games/17-double-visage-jour.jpg',imgDark:'/games/17-double-visage-nuit.jpg'},
+{name:'Le Vote fatal',cat:'Stratégie',players:'3-8',time:'10-20 min',pack:'Premium',desc:'Un vote peut éliminer un joueur !',imgLight:'/games/18-vote-fatal-jour.jpg',imgDark:'/games/18-vote-fatal-nuit.jpg'},
+{name:'Le Coffre mystérieux',cat:'Coopération',players:'3-8',time:'10-20 min',pack:'Premium',desc:'Ouvrez le coffre ensemble en résolvant des indices !',imgLight:'/games/19-coffre-jour.jpg',imgDark:'/games/19-coffre-nuit.jpg'},
+{name:'Détective mental',cat:'Logique',players:'3-8',time:'10-20 min',pack:'Premium',desc:'Lis dans les pensées et trouve la vérité !',imgLight:'/games/20-detective-jour.jpg',imgDark:'/games/20-detective-nuit.jpg'},
+]
+const CATS = ['Tous','Bluff','Choix','Rapidité','Créativité','Débat','Anonymat','Complicité','Mémoire','Rôle secret','Humour','Vote','Questions','Mission secrète','Stratégie','Coopération','Logique']
+const PACKS:any[] = [
+{name:'Gratuit',descFr:'Pour découvrir PartyRoom',descEn:'To discover PartyRoom',descEs:'Para descubrir PartyRoom',featsFr:['Jeux gratuits inclus','Joueurs selon le jeu','Manches selon le jeu'],featsEn:['Free games included','Players per game','Rounds per game'],featsEs:['Juegos gratis incluidos','Jugadores según el juego','Rondas según el juego']},
+{name:'Soirée',descFr:'Pour les soirées entre amis',descEn:'For parties with friends',descEs:'Para fiestas con amigos',featsFr:['Tous les jeux Soirée inclus','Manches personnalisables','Sans publicité'],featsEn:['All Soirée games included','Custom rounds','No ads'],featsEs:['Todos los juegos Soirée incluidos','Rondas personalizables','Sin anuncios']},
+{name:'Premium',descFr:'Pour tout débloquer',descEn:'To unlock everything',descEs:'Para desbloquear todo',featsFr:['Tous les jeux inclus','Manches personnalisables','Fonctionnalités avancées'],featsEn:['All games included','Custom rounds','Advanced features'],featsEs:['Todos los juegos incluidos','Rondas personalizables','Funciones avanzadas']},
+]
+const CONTENT:any = {
+fr:{helpTitle:'Aide',guideTitle:'Guide complet pour bien utiliser PartyRoom',guide:[['1. Comment créer une partie ?','Va sur Accueil, clique sur Créer une partie. Choisis le nom de ta salle, ton pseudo, le nombre de joueurs maximum, le nombre de manches, et coche 1 ou plusieurs jeux. Clique sur Créer la salle. Tu obtiens un code de 6 caractères.'],['2. Comment inviter tes amis ?','Dans la Salle d’attente, copie le code ou le lien, partage-le sur WhatsApp, ou laisse tes amis scanner le QR Code.'],['3. Comment démarrer ?','Quand tout le monde est là, l’hôte clique sur Démarrer la partie. Il faut au moins 2 joueurs.'],['4. Comment jouer ?','Lis la question, écris ta réponse, valide. Quand c’est demandé, vote en secret.'],['5. Un joueur ne peut pas rejoindre, que faire ?','Vérifie : 1) Le code est bon, en majuscules, sans espace. 2) La salle n’est pas pleine. 3) Ton ami a internet.'],['6. Packs et paiement','Va sur Packs, choisis ton pack, puis suis le paiement. Seul l’hôte paye.'],['7. Langue et thème','PartyRoom détecte la langue de ton appareil : français, anglais ou espagnol. Tu peux la changer dans Connexion ou Mon compte.']],faq:[['Faut-il caméra ou micro ?','Non. Tout se joue avec du texte, des votes et des réponses.'],['Combien de joueurs ?','Selon le jeu, généralement de 3 à 10 joueurs.'],['Mes amis doivent-ils payer ?','Non. Seul l’hôte qui choisit un pack payant paie.']],termsTitle:'Conditions d’utilisation',termsIntro:'Bienvenue sur PartyRoom. En utilisant PartyRoom, tu acceptes ces conditions.',terms:[['1. C’est quoi PartyRoom ?','PartyRoom est une plateforme de jeux en ligne entre amis.'],['2. Ton compte','Tu es responsable de ton compte, de ton pseudo et de ton mot de passe.'],['3. Les salles','L’hôte crée la salle et est responsable de son bon déroulement.'],['4. Comportement','Sois respectueux. Pas d’insultes, pas de harcèlement. L’hôte peut exclure un joueur.'],['5. Packs et paiements','Certains packs sont payants. Le prix exact est affiché avant le paiement. Les invités rejoignent toujours gratuitement.'],['6. Disponibilité','PartyRoom fait de son mieux pour rester disponible.'],['7. Modification','Ces conditions peuvent être mises à jour.']],privacyTitle:'Politique de confidentialité',privacyIntro:'PartyRoom respecte ta vie privée. Voici ce qu’on collecte et pourquoi.',privacy:[['1. Ce qu’on collecte','Ton email et ton pseudo quand tu crées un compte. Tes réponses et votes pendant une partie.'],['2. Pourquoi ?','Pour te connecter, créer des salles, afficher le classement. On ne vend jamais tes données.'],['3. Ce qu’on ne fait pas','On ne vend pas tes données. On n’utilise pas ta caméra ni ton micro.'],['4. Cookies et langue','On enregistre ta langue et ton thème sur ton appareil.'],['5. Combien de temps ?','Tes données sont conservées uniquement le temps nécessaire.'],['6. Tes droits','Tu peux demander à voir, corriger ou supprimer tes données en contactant le support.']],contactTitle:'Contacter le support',contactIntro:'Un problème ? Une question ? Écris-nous, on te répondra le plus vite possible.'},
+en:{helpTitle:'Help',guideTitle:'Complete guide to use PartyRoom well',guide:[['1. How to create a game?','Go to Home, click Create a game. Choose room name, nickname, max players, rounds, and tick 1 or more games. Click Create room. You get a 6-character code.'],['2. How to invite friends?','In the Waiting room, copy the code or link, share it on WhatsApp, or let friends scan the QR Code.'],['3. How to start?','When everyone is here, the host clicks Start game. You need at least 2 players.'],['4. How to play?','Read the question, write your answer, validate. When asked, vote in secret.'],['5. A player cannot join, what to do?','Check: 1) Code is correct, uppercase, no space. 2) Room is not full. 3) Friend has internet.'],['6. Packs and payment','Go to Packs, choose your pack, then follow payment. Only the host pays.'],['7. Language and theme','PartyRoom detects your device language: French, English or Spanish. You can change it in Log in or My account.']],faq:[['Do I need camera or mic?','No. Everything is played with text, votes and answers.'],['How many players?','Depending on the game, usually 3 to 10 players.'],['Do my friends have to pay?','No. Only the host who chooses a paid pack pays.']],termsTitle:'Terms of Use',termsIntro:'Welcome to PartyRoom. By using PartyRoom, you agree to these terms.',terms:[['1. What is PartyRoom?','PartyRoom is an online party games platform with friends.'],['2. Your account','You are responsible for your account, nickname and password.'],['3. Rooms','The host creates the room and is responsible for it.'],['4. Behaviour','Be respectful. No insults, no harassment. The host can remove a player.'],['5. Packs and payments','Some packs are paid. The exact price is shown before payment. Guests always join for free.'],['6. Availability','PartyRoom does its best to stay available.'],['7. Changes','These terms can be updated.']],privacyTitle:'Privacy Policy',privacyIntro:'PartyRoom respects your privacy. Here is what we collect and why.',privacy:[['1. What we collect','Your email and nickname when you create an account. Your answers and votes during a game.'],['2. Why?','To log you in, create rooms, show ranking. We never sell your data.'],['3. What we do NOT do','We do not sell your data. We do not use your camera or microphone.'],['4. Cookies and language','We save your language and theme on your device.'],['5. How long?','Your data is kept only as long as needed.'],['6. Your rights','You can ask to see, correct or delete your data by contacting support.']],contactTitle:'Contact support',contactIntro:'A problem? A question? Write to us, we will answer as fast as possible.'},
+es:{helpTitle:'Ayuda',guideTitle:'Guía completa para usar bien PartyRoom',guide:[['1. ¿Cómo crear una partida?','Ve a Inicio, haz clic en Crear una partida. Elige nombre de sala, apodo, jugadores máximos, rondas, y marca 1 o más juegos. Haz clic en Crear sala. Obtienes un código de 6 caracteres.'],['2. ¿Cómo invitar a tus amigos?','En la Sala de espera, copia el código o enlace, compártelo en WhatsApp, o deja que tus amigos escaneen el Código QR.'],['3. ¿Cómo empezar?','Cuando todos estén aquí, el anfitrión hace clic en Empezar partida. Se necesitan al menos 2 jugadores.'],['4. ¿Cómo jugar?','Lee la pregunta, escribe tu respuesta, valida. Cuando se pida, vota en secreto.'],['5. ¿Qué hacer si un jugador no puede unirse?','Revisa: 1) El código es correcto, en mayúsculas, sin espacio. 2) La sala no está llena. 3) Tu amigo tiene internet.'],['6. Packs y pago','Ve a Packs, elige tu pack, luego sigue el pago. Solo el anfitrión paga.'],['7. Idioma y tema','PartyRoom detecta el idioma de tu dispositivo: francés, inglés o español. Puedes cambiarlo en Iniciar sesión o en Mi cuenta.']],faq:[['¿Necesito cámara o micrófono?','No. Todo se juega con texto, votos y respuestas.'],['¿Cuántos jugadores?','Según el juego, normalmente de 3 a 10 jugadores.'],['¿Mis amigos deben pagar?','No. Solo el anfitrión que elige un pack de pago paga.']],termsTitle:'Condiciones de uso',termsIntro:'Bienvenido a PartyRoom. Al usar PartyRoom, aceptas estas condiciones.',terms:[['1. ¿Qué es PartyRoom?','PartyRoom es una plataforma de juegos de fiesta en línea con amigos.'],['2. Tu cuenta','Eres responsable de tu cuenta, tu apodo y tu contraseña.'],['3. Salas','El anfitrión crea la sala y es responsable de ella.'],['4. Comportamiento','Sé respetuoso. Sin insultos, sin acoso. El anfitrión puede expulsar a un jugador.'],['5. Packs y pagos','Algunos packs son de pago. El precio exacto se muestra antes del pago. Los invitados siempre se unen gratis.'],['6. Disponibilidad','PartyRoom hace todo lo posible para estar disponible.'],['7. Cambios','Estas condiciones pueden actualizarse.']],privacyTitle:'Política de privacidad',privacyIntro:'PartyRoom respeta tu privacidad. Aquí tienes qué recopilamos y por qué.',privacy:[['1. Qué recopilamos','Tu correo y tu apodo cuando creas una cuenta. Tus respuestas y votos durante una partida.'],['2. ¿Por qué?','Para iniciar sesión, crear salas, mostrar la clasificación. Nunca vendemos tus datos.'],['3. Qué NO hacemos','No vendemos tus datos. No usamos tu cámara ni tu micrófono.'],['4. Cookies e idioma','Guardamos tu idioma y tu tema en tu dispositivo.'],['5. ¿Cuánto tiempo?','Tus datos se conservan solo el tiempo necesario.'],['6. Tus derechos','Puedes pedir ver, corregir o eliminar tus datos contactando al soporte.']],contactTitle:'Contactar soporte',contactIntro:'¿Un problema? ¿Una pregunta? Escríbenos, te responderemos lo antes posible.'}
+}
+const genCode = () => Math.random().toString(36).slice(2,8).toUpperCase()
+const detectLang = ():Lang => { const saved = localStorage.getItem('partyroom-lang') as Lang|null; if(saved==='fr'||saved==='en'||saved==='es') return saved; const n = (navigator.language||'fr').toLowerCase(); if(n.startsWith('es')) return 'es'; if(n.startsWith('en')) return 'en'; return 'fr' }
+
+export default function App(){
+const [page,setPage] = useState<Page>('home')
+const [theme,setTheme] = useState<'light'|'dark'>('light')
+const [lang,setLang] = useState<Lang>(()=>detectLang())
+const t = T[lang]
+const [user,setUser] = useState<any>(null)
+const [email,setEmail] = useState(''); const [password,setPassword] = useState(''); const [pseudo,setPseudo] = useState(''); const [authMsg,setAuthMsg] = useState('')
+const [search,setSearch] = useState(''); const [catFilter,setCatFilter] = useState('Tous'); const [packFilter,setPackFilter] = useState('Tous')
+const [roomName,setRoomName] = useState(''); const [hostPseudo,setHostPseudo] = useState(''); const [maxPlayers,setMaxPlayers] = useState(8); const [rounds,setRounds] = useState(5); const [selectedGames,setSelectedGames] = useState<string[]>([GAMES[0].name])
+const [joinCode,setJoinCode] = useState(''); const [joinPseudo,setJoinPseudo] = useState('')
+const [roomCode,setRoomCode] = useState(''); const [players,setPlayers] = useState<string[]>([]); const [isHost,setIsHost] = useState(false)
+const [currentRound,setCurrentRound] = useState(1); const [timer,setTimer] = useState(60); const [timerOn,setTimerOn] = useState(false); const [showSecret,setShowSecret] = useState(true)
+const [answer,setAnswer] = useState(''); const [vote,setVote] = useState(''); const [scores,setScores] = useState<Record<string,number>>({}); const [answersLog,setAnswersLog] = useState<string[]>([]); const [stats,setStats] = useState({answers:0,votes:0})
+const [selectedPack,setSelectedPack] = useState<Pack>('Soirée'); const [currentPack,setCurrentPack] = useState<Pack>('Gratuit')
+const [payMethod,setPayMethod] = useState<PayMethod>('mobile'); const [operator,setOperator] = useState('Orange Money'); const [phone,setPhone] = useState(''); const [cardNum,setCardNum] = useState(''); const [cardExp,setCardExp] = useState(''); const [cardCvc,setCardCvc] = useState(''); const [cardName,setCardName] = useState(''); const [payMsg,setPayMsg] = useState('')
+const [navOpen,setNavOpen] = useState(false); const [faqOpen,setFaqOpen] = useState<number|null>(null)
+const [installPrompt,setInstallPrompt] = useState<any>(null)
+useEffect(()=>{ document.documentElement.setAttribute('data-theme',theme); document.documentElement.setAttribute('lang',lang); localStorage.setItem('partyroom-lang',lang) },[theme,lang])
+useEffect(()=>{ supabase.auth.getSession().then(({data})=>setUser(data.session?.user ?? null)); const {data:lis}=supabase.auth.onAuthStateChange((_e,session)=>setUser(session?.user ??null)); return ()=>lis.subscription.unsubscribe() },[])
+useEffect(()=>{ const h=(e:any)=>{ e.preventDefault(); setInstallPrompt(e) }; window.addEventListener('beforeinstallprompt',h); return ()=>window.removeEventListener('beforeinstallprompt',h) },[])
+useEffect(()=>{ if(!timerOn) return; if(timer<=0){ setTimerOn(false); return } const tm=setTimeout(()=>setTimer(v=>v-1),1000); return ()=>clearTimeout(tm) },[timer,timerOn])
+const go=(p:Page)=>{ setPage(p); setNavOpen(false); window.scrollTo({top:0}) }
+const changeLang=(l:Lang)=>{ setLang(l); localStorage.setItem('partyroom-lang',l) }
+const LangButtons = () => (<div className="lang-select">{(['fr','en','es'] as Lang[]).map(l=><button key={l} className={`lang-btn ${lang===l?'active':''}`} onClick={()=>changeLang(l)}>{l==='fr'?'FR ':l==='en'?'EN ':'ES '}</button>)}</div>)
+const toggleGame=(n:string)=>setSelectedGames(p=>p.includes(n)?p.filter(x=>x!==n):[...p,n])
+const filteredGames = GAMES.filter(g=> (catFilter==='Tous'||g.cat===catFilter) && (packFilter==='Tous'||g.pack===packFilter) && (tNom(lang,g.name).toLowerCase().includes(search.toLowerCase()) || g.name.toLowerCase().includes(search.toLowerCase()) || tDesc(lang,g).toLowerCase().includes(search.toLowerCase())))
+async function createRoom(){ if(!roomName.trim()||!hostPseudo.trim()||selectedGames.length===0){ alert(t.completeFields); return } const code=genCode(); setRoomCode(code); setPlayers([hostPseudo]); setScores({[hostPseudo]:0}); setIsHost(true); setCurrentRound(1); setTimer(60); try{ const {data:room} = await supabase.from('rooms').insert([{code,name:roomName,host_pseudo:hostPseudo,max_players:maxPlayers,rounds,games:selectedGames,status:'lobby'}]).select().single(); if(room) await supabase.from('room_players').insert([{room_id:room.id,pseudo:hostPseudo,is_host:true}]) }catch{} go('lobby') }
+async function joinRoom(){ if(joinCode.trim().length<4||!joinPseudo.trim()){ alert(t.codePseudoReq); return } setRoomCode(joinCode.trim().toUpperCase()); setPlayers(p=>p.includes(joinPseudo)?p:[...p,joinPseudo]); setScores(s=>({...s,[joinPseudo]:0})); setIsHost(false); go('lobby') }
+function startGame(){ if(players.length<2){ alert(t.minPlayers); return } setCurrentRound(1); setTimer(60); setTimerOn(true); setAnswersLog([]); setStats({answers:0,votes:0}); go('play') }
+function submitAnswer(){ if(!answer.trim()) return; setAnswersLog(a=>[...a,answer.trim()]); setStats(s=>({...s,answers:s.answers+1})); setAnswer('') }
+function submitVote(){ if(!vote) return; const me=players[0]||'Toi'; setScores(s=>({...s,[me]:(s[me]||0)+1})); setStats(s=>({...s,votes:s.votes+1})); setVote(''); go('results') }
+function replay(){ setCurrentRound(1); setTimer(60); setTimerOn(true); setAnswersLog([]); go('play') }
+async function handleLogin(e:any){ e.preventDefault(); setAuthMsg(''); const {error}=await supabase.auth.signInWithPassword({email,password}); if(error) setAuthMsg(error.message); else go('account') }
+async function handleSignup(e:any){ e.preventDefault(); setAuthMsg(''); const {error}=await supabase.auth.signUp({email,password,options:{data:{pseudo}}}); if(error) setAuthMsg(error.message); else setAuthMsg(t.accountCreated) }
+async function handleGoogle(){ setAuthMsg(''); const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}}); if(error) setAuthMsg(error.message) }
+async function handleReset(){ if(!email){ setAuthMsg(t.enterEmailFirst); return } const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin}); setAuthMsg(error?error.message:t.resetSent) }
+async function logout(){ await supabase.auth.signOut(); setUser(null); go('home') }
+function copyCode(){ navigator.clipboard?.writeText(roomCode); alert(t.copyCodeDone+roomCode) }
+function copyLink(){ navigator.clipboard?.writeText(window.location.origin+'/?code='+roomCode); alert(t.linkCopied) }
+function shareWhats(){ window.open('https://wa.me/?text='+encodeURIComponent('PartyRoom - '+t.roomCode+' : '+roomCode+' — '+window.location.origin),'_blank') }
+function choosePack(p:Pack){ setSelectedPack(p); go('payment') }
+function pay(){ if(payMethod==='mobile'&&!phone.trim()){ setPayMsg(t.enterPhone); return } if(payMethod==='card'&&(!cardNum.trim()||!cardExp.trim()||!cardCvc.trim())){ setPayMsg(t.completeCard); return } setPayMsg(t.payRecorded); setCurrentPack(selectedPack) }
+async function downloadApp(){ if(installPrompt){ installPrompt.prompt(); const r = await installPrompt.userChoice; if(r.outcome==='accepted') setInstallPrompt(null); return } alert(t.downloadHelp) }
+const ranked = [...players].sort((a,b)=>(scores[b]||0)-(scores[a]||0))
+const packDesc = (pk:any) => lang==='en'?pk.descEn:lang==='es'?pk.descEs:pk.descFr
+const packFeats = (pk:any) => lang==='en'?pk.featsEn:lang==='es'?pk.featsEs:pk.featsFr
+return (<div>
+<header style={{position:'sticky',top:0,zIndex:50,backdropFilter:'blur(16px)',background:'var(--glass-bg)',borderBottom:'1px solid var(--glass-border)'}}>
+<div className="container" style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:12,paddingTop:12,paddingBottom:12}}>
+<button className="btn-ghost" onClick={()=>go('home')} style={{display:'flex',alignItems:'center',gap:10,fontFamily:'Red Hat Display',fontWeight:800,fontSize:22}}><img src="/logo.png" alt="PartyRoom" style={{width:38,height:38,objectFit:'contain',flexShrink:0}} />PartyRoom</button>
+<nav className="nav-desktop"><button className="btn-ghost" onClick={()=>go('home')}>{t.home}</button><button className="btn-ghost" onClick={()=>go('games')}>{t.games}</button><button className="btn-ghost" onClick={()=>go('packs')}>{t.packs}</button><button className="btn-ghost" onClick={()=>go('help')}>{t.help}</button></nav>
+<div style={{display:'flex',alignItems:'center',gap:8}}><button className={`liquid-toggle ${theme==='dark'?'dark':''}`} onClick={()=>setTheme(theme==='light'?'dark':'light')} aria-label="Theme"><span className="liquid-bubble">{theme==='light'?'☀':'🌙'}</span></button>{user?<button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('account')}>{t.account}</button>:<button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('login')}>{t.login}</button>}<button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>setNavOpen(!navOpen)} aria-label="Menu">☰</button></div>
+</div>
+{navOpen&&<div className="container" style={{display:'flex',flexDirection:'column',gap:8,paddingBottom:16}}><button className="btn btn-secondary liquid-btn" onClick={()=>go('home')}>{t.home}</button><button className="btn btn-secondary liquid-btn" onClick={()=>go('games')}>{t.games}</button><button className="btn btn-secondary liquid-btn" onClick={()=>go('packs')}>{t.packs}</button><button className="btn btn-secondary liquid-btn" onClick={()=>go('help')}>{t.help}</button></div>}
+</header>
+<main className="container section">
+{page==='home'&&<div className="fadeUp"><div className="hero liquid-card" style={{textAlign:'center'}}><h1>{t.heroTitle}</h1><p style={{margin:'12px 0 20px',color:'var(--on-surface-variant)'}}>{t.heroSub}</p><div style={{display:'flex',gap:12,justifyContent:'center',flexWrap:'wrap'}}><button className="btn btn-primary liquid-btn" style={{width:'auto'}} onClick={()=>go('create')}>{t.createGame}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('games')}>{t.seeGames}</button></div></div><h2 style={{marginTop:28}}>{t.popular}</h2><div className="grid3" style={{marginTop:12}}>{GAMES.slice(0,3).map(g=><div key={g.name} className="card liquid-card game-card" onClick={()=>{setSelectedGames([g.name]); go('create')}} style={{cursor:'pointer'}}><img src={theme==='light'?g.imgLight:g.imgDark} alt={tNom(lang,g.name)} className="game-img" /><b>{tNom(lang,g.name)}</b><p style={{color:'var(--on-surface-variant)',fontSize:13}}>{tCat(lang,g.cat)} • {g.players} • {g.time}</p><p style={{fontSize:13}}>{tDesc(lang,g)}</p></div>)}</div><h2 style={{marginTop:28}}>{t.how}</h2><div className="grid3" style={{marginTop:12}}><div className="card liquid-card"><b>{t.step1}</b><p>{t.step1d}</p></div><div className="card liquid-card"><b>{t.step2}</b><p>{t.step2d}</p></div><div className="card liquid-card"><b>{t.step3}</b><p>{t.step3d}</p></div></div><h2 style={{marginTop:28}}>{t.why}</h2><div className="grid4" style={{marginTop:12}}><div className="card liquid-card"><b>{t.why1}</b><p>{t.why1d}</p></div><div className="card liquid-card"><b>{t.why2}</b><p>{t.why2d}</p></div><div className="card liquid-card"><b>{t.why3}</b><p>{t.why3d}</p></div><div className="card liquid-card"><b>{t.why4}</b><p>{t.why4d}</p></div></div><div className="card liquid-card" style={{marginTop:28,textAlign:'center'}}><h2>{t.ready}</h2><button className="btn btn-primary liquid-btn" style={{width:'auto',marginTop:12}} onClick={()=>go('create')}>{t.createFree}</button><br /><button className="btn btn-secondary liquid-btn" style={{width:'auto',marginTop:12}} onClick={downloadApp}>⬇ {t.downloadApp}</button></div></div>}
+{page==='games'&&<div className="fadeUp"><h1>{t.chooseGame}</h1><p style={{color:'var(--on-surface-variant)'}}>{filteredGames.length} {t.gamesShown} • {t.totalGames}</p><input className="input" style={{marginTop:16}} placeholder={t.search} value={search} onChange={e=>setSearch(e.target.value)} /><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>{CATS.map(c=><button key={c} className={`filter ${catFilter===c?'filter-active':''}`} onClick={()=>setCatFilter(c)}>{tCat(lang,c)}</button>)}</div><div style={{display:'flex',gap:8,flexWrap:'wrap',marginTop:12}}>{['Tous','Gratuit','Soirée','Premium'].map(p=><button key={p} className={`filter ${packFilter===p?'filter-active':''}`} onClick={()=>setPackFilter(p)}>{t.packLabel} {tPackName(lang,p)}</button>)}</div><div className="grid3" style={{marginTop:16}}>{filteredGames.map(g=><div key={g.name} className="card liquid-card game-card"><img src={theme==='light'?g.imgLight:g.imgDark} alt={tNom(lang,g.name)} className="game-img" /><div style={{display:'flex',justifyContent:'space-between',gap:12}}><div><b>{tNom(lang,g.name)}</b><p style={{color:'var(--on-surface-variant)',fontSize:13}}>{tCat(lang,g.cat)} • {g.players} • {g.time} • {tPackName(lang,g.pack)}</p><p style={{fontSize:13}}>{tDesc(lang,g)}</p></div><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>{setSelectedGames([g.name]); go('create')}}>{t.choose}</button></div></div>)}</div>{filteredGames.length===0&&<p style={{marginTop:16}}>{t.noGame}</p>}</div>}
+{page==='create'&&<div className="fadeUp"><h1>{t.createTitle}</h1><div className="grid2" style={{marginTop:16}}><div className="card liquid-card"><label>{t.roomName}</label><input className="input" style={{marginTop:8}} value={roomName} onChange={e=>setRoomName(e.target.value)} placeholder={t.roomNamePh} /><label style={{display:'block',marginTop:16}}>{t.hostPseudo}</label><input className="input" style={{marginTop:8}} value={hostPseudo} onChange={e=>setHostPseudo(e.target.value)} placeholder={t.hostPseudoPh} /><label style={{display:'block',marginTop:16}}>{t.maxPlayers}</label><select className="input" style={{marginTop:8}} value={maxPlayers} onChange={e=>setMaxPlayers(Number(e.target.value))}>{[3,4,5,6,7,8,9,10].map(n=><option key={n} value={n}>{n}</option>)}</select><label style={{display:'block',marginTop:16}}>{t.rounds}</label><select className="input" style={{marginTop:8}} value={rounds} onChange={e=>setRounds(Number(e.target.value))}>{[3,5,7,10].map(n=><option key={n} value={n}>{n}</option>)}</select></div><div className="card liquid-card"><b>{t.chooseGames} ({selectedGames.length})</b><div style={{display:'flex',flexDirection:'column',gap:8,marginTop:12,maxHeight:420,overflow:'auto'}}>{GAMES.map(g=><label key={g.name} style={{display:'flex',gap:10,alignItems:'center',cursor:'pointer'}}><input type="checkbox" checked={selectedGames.includes(g.name)} onChange={()=>toggleGame(g.name)} /> {tNom(lang,g.name)} <span style={{color:'var(--on-surface-variant)',fontSize:12}}>• {tPackName(lang,g.pack)}</span></label>)}</div></div></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.preview}</b><p>{t.roomName} : {roomName||'—'} • {t.maxPlayers} : {maxPlayers} • {t.rounds} : {rounds} • {t.chooseGames} : {selectedGames.map(n=>tNom(lang,n)).join(', ')||'—'}</p><p style={{color:'var(--on-surface-variant)'}}>{t.codeWill}</p></div><div style={{display:'flex',gap:12,marginTop:16,flexWrap:'wrap'}}><button className="btn btn-primary liquid-btn" style={{width:'auto'}} onClick={createRoom}>{t.createRoom}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('games')}>{t.backGames}</button></div><div className="card liquid-card" style={{marginTop:24}}><h2>{t.joinTitle}</h2><input className="input" style={{marginTop:12}} placeholder={t.joinCode} value={joinCode} onChange={e=>setJoinCode(e.target.value.toUpperCase())} maxLength={6} /><input className="input" style={{marginTop:12}} placeholder={t.yourPseudo} value={joinPseudo} onChange={e=>setJoinPseudo(e.target.value)} /><button className="btn btn-primary liquid-btn" style={{width:'auto',marginTop:12}} onClick={joinRoom}>{t.join}</button></div></div>}
+{page==='lobby'&&<div className="fadeUp"><h1>{t.lobby}</h1><div className="card liquid-card" style={{textAlign:'center',marginTop:16}}><p>{t.roomCode}</p><div className="mono-code">{roomCode||'------'}</div><div style={{marginTop:16,display:'flex',flexDirection:'column',alignItems:'center',gap:8}}><img src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(window.location.origin+'/?code='+roomCode)}`} alt="QR Code salle" style={{width:160,height:160,borderRadius:16,background:'#fff',padding:8}} /><p style={{color:'var(--on-surface-variant)',fontSize:13}}>{t.scanJoin}</p></div><div style={{display:'flex',gap:8,justifyContent:'center',flexWrap:'wrap',marginTop:12}}><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={copyCode}>{t.copyCode}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={copyLink}>{t.copyLink}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={shareWhats}>{t.shareWa}</button></div></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.players} ({players.length} / {maxPlayers})</b>{players.map(p=><p key={p}>• {p} {p===hostPseudo?t.host:''}</p>)}</div><div className="card liquid-card" style={{marginTop:16}}><b>{t.settings}</b><p>{t.maxPlayers} : {maxPlayers} • {t.rounds} : {rounds}</p><p>{selectedGames.map(n=>tNom(lang,n)).join(', ')}</p></div><div style={{display:'flex',gap:12,marginTop:16,flexWrap:'wrap'}}>{isHost&&<button className="btn btn-primary liquid-btn" style={{width:'auto'}} onClick={startGame}>{t.start}</button>}<button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('home')}>{t.quitLobby}</button></div>{!isHost&&<p style={{marginTop:12,color:'var(--on-surface-variant)'}}>{t.waitingHost}</p>}</div>}
+{page==='play'&&<div className="fadeUp"><div style={{display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:8}}><b>{t.round} {currentRound} / {rounds}</b><b>{Math.floor(timer/60)}:{String(timer%60).padStart(2,'0')}</b><b>{t.turn} {players[0]||'—'}</b></div><div className="progress" style={{marginTop:12}}><div style={{width:`${Math.round((currentRound/rounds)*100)}%`}} /></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.secretZone}</b><button className="btn-ghost" style={{marginLeft:8}} onClick={()=>setShowSecret(!showSecret)}>{showSecret?t.hide:t.show}</button><p style={{marginTop:8}}>{showSecret?selectedGames.map(n=>tNom(lang,n)).join(', '):t.secretHidden}</p><p style={{color:'var(--on-surface-variant)',fontSize:13}}>{t.secretText}</p></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.yourAnswer}</b><input className="input" style={{marginTop:8}} placeholder={t.answerPh} value={answer} onChange={e=>setAnswer(e.target.value)} /><div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}><button className="btn btn-primary liquid-btn" style={{width:'auto'}} onClick={submitAnswer}>{t.validate}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>{setAnswer('');}}>{t.skip}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>setTimerOn(!timerOn)}>{timerOn?t.pauseTimer:t.startTimer}</button></div></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.voteSecret}</b><p style={{color:'var(--on-surface-variant)',fontSize:13}}>{t.voteHidden}</p><select className="input" style={{marginTop:8}} value={vote} onChange={e=>setVote(e.target.value)}><option value="">{t.voteBtn}</option>{players.map(p=><option key={p} value={p}>{p}</option>)}</select><button className="btn btn-primary liquid-btn" style={{width:'auto',marginTop:12}} onClick={submitVote}>{t.voteBtn}</button></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.liveRank}</b>{ranked.map(p=><p key={p}>{p} : {scores[p]||0}</p>)}</div></div>}
+{page==='results'&&<div className="fadeUp"><h1>{t.gameOver}</h1><div className="card liquid-card" style={{marginTop:16}}><b>{t.winner} {ranked[0]||'—'}</b><p>{t.answers} : {stats.answers} • {t.votes} : {stats.votes} • {t.roundsPlayed} : {currentRound}</p><p>{t.ranking}</p>{ranked.map((p,i)=><p key={p}>{i+1}. {p} : {scores[p]||0}</p>)}{answersLog.map((a,i)=><p key={i}>• {a}</p>)}</div><div style={{display:'flex',gap:12,marginTop:16,flexWrap:'wrap'}}><button className="btn btn-primary liquid-btn" style={{width:'auto'}} onClick={replay}>{t.replay}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('games')}>{t.changeGame}</button><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('lobby')}>{t.backLobby}</button></div></div>}
+{page==='packs'&&<div className="fadeUp"><h1>{t.packs}</h1><p>{t.currentPack} {tPackName(lang,currentPack)}</p><div className="grid3" style={{marginTop:16}}>{PACKS.map(pk=><div key={pk.name} className="card liquid-card"><b>{tPackName(lang,pk.name)}</b><p>{packDesc(pk)}</p>{packFeats(pk).map((f:string)=><p key={f}>• {f}</p>)}<button className="btn btn-primary liquid-btn" style={{marginTop:12}} onClick={()=>choosePack(pk.name as Pack)}>{currentPack===pk.name?t.current:t.choosePack}</button></div>)}</div><div className="card liquid-card" style={{marginTop:16}}><b>{t.faq}</b><p style={{marginTop:8}}><b>{t.faq1q}</b><br />{t.faq1a}</p><p style={{marginTop:12}}><b>{t.faq2q}</b><br />{t.faq2a}</p></div></div>}
+{page==='payment'&&<div className="fadeUp"><button className="btn btn-secondary liquid-btn" style={{width:'auto'}} onClick={()=>go('packs')}>{t.backPacks}</button><h1 style={{marginTop:16}}>{t.payment} {tPackName(lang,selectedPack)}</h1><div className="card liquid-card" style={{marginTop:16}}><b>{t.summary}</b><p>{t.chosenPack} {tPackName(lang,selectedPack)}</p><p style={{color:'var(--on-surface-variant)'}}>{t.priceNote}</p></div><div className="card liquid-card" style={{marginTop:16}}><b>{t.payMethod}</b><div style={{display:'flex',gap:8,marginTop:12,flexWrap:'wrap'}}><button className={`filter ${payMethod==='mobile'?'filter-active':''}`} onClick={()=>setPayMethod('mobile')}>{t.mobileMoney}</button><button className={`filter ${payMethod==='card'?'filter-active':''}`} onClick={()=>setPayMethod('card')}>{t.card}</button></div>{payMethod==='mobile'?<div><label style={{display:'block',marginTop:16}}>{t.operator}</label><select className="input" style={{marginTop:8}} value={operator} onChange={e=>setOperator(e.target.value)}>{['Orange Money','MTN','Moov','Wave'].map(o=><option key={o}>{o}</option>)}</select><label style={{display:'block',marginTop:16}}>{t.phone}</label><input className="input" style={{marginTop:8}} placeholder="+225 ..." value={phone} onChange={e=>setPhone(e.target.value)} /></div>:<div><label style={{display:'block',marginTop:16}}>{t.cardNum}</label><input className="input" style={{marginTop:8}} placeholder="0000 0000 0000 0000" value={cardNum} onChange={e=>setCardNum(e.target.value)} /><div className="grid2" style={{marginTop:12}}><input className="input" placeholder="MM/AA" value={cardExp} onChange={e=>setCardExp(e.target.value)} /><input className="input" placeholder="CVC" value={cardCvc} onChange={e=>setCardCvc(e.target.value)} /></div><input className="input" style={{marginTop:12}} placeholder={t.cardName} value={cardName} onChange={e=>setCardName(e.target.value)} /></div>}<p style={{marginTop:16,color:'var(--on-surface-variant)'}}>{t.priceNote}</p><button className="btn btn-primary liquid-btn" style={{width:'auto',marginTop:12}} onClick={pay}>{t.pay}</button>{payMsg&&<p style={{marginTop:12}}>{payMsg}</p>}</div></div>}
+{page==='help'&&<div className="fadeUp"><h1>{CONTENT[lang].helpTitle}</h1><div className="card liquid-card" style={{marginTop:16}}><h2>{CONTENT[lang].guideTitle}</h2>{CONTENT[lang].guide.map((g:any)=><div key={g[0]} style={{marginTop:14}}><b>{g[0]}</b><p style={{marginTop:4}}>{g[1]}</p></div>)}</div><div className="card liquid-card" style={{marginTop:16}}><h2>{t.faq}</h2>{CONTENT[lang].faq.map((f:any,i:number)=><div key={f[0]} style={{marginTop:12}}><button className="btn-ghost" style={{fontWeight:700,textAlign:'left'}} onClick={()=>setFaqOpen(faqOpen===i?null:i)}>{f[0]} {faqOpen===i?'▲':'▼'}</button>{faqOpen===i&&<p style={{marginTop:4}}>{f[1]}</p>}</div>)}</div><div className="card liquid-card" style={{marginTop:16}}><h2>{t.rules}</h2><p>{t.rulesD}</p></div></div>}
+{page==='terms'&&<div className="fadeUp"><h1>{CONTENT[lang].termsTitle}</h1><div className="card liquid-card" style={{marginTop:16}}><p>{CONTENT[lang].termsIntro}</p>{CONTENT[lang].terms.map((s:any)=><div key={s[0]} style={{marginTop:14}}><b>{s[0]}</b><p style={{marginTop:4}}>{s[1]}</p></div>)}</div></div>}
+{page==='privacy'&&<div className="fadeUp"><h1>{CONTENT[lang].privacyTitle}</h1><div className="card liquid-card" style={{marginTop:16}}><p>{CONTENT[lang].privacyIntro}</p>{CONTENT[lang].privacy.map((s:any)=><div key={s[0]} style={{marginTop:14}}><b>{s[0]}</b><p style={{marginTop:4}}>{s[1]}</p></div>)}</div></div>}
+{page==='contact'&&<div className="fadeUp"><h1>{CONTENT[lang].contactTitle}</h1><div className="card liquid-card" style={{marginTop:16}}><p>{CONTENT[lang].contactIntro}</p><p style={{marginTop:16}}><b>{t.emailLabel}</b></p><a href="mailto:assikep7@gmail.com" style={{color:'var(--primary)',fontWeight:700}}>assikep7@gmail.com</a><p style={{marginTop:16}}><b>{t.whatsappLabel}</b></p><a href="https://wa.me/+2250758649684" target="_blank" rel="noreferrer" style={{color:'var(--primary)',fontWeight:700}}>WhatsApp Messenger: wa.me/+2250758649684</a><div style={{display:'flex',gap:12,marginTop:20,flexWrap:'wrap'}}><a href="mailto:assikep7@gmail.com" className="btn btn-primary liquid-btn" style={{width:'auto',textDecoration:'none'}}>Email : assikep7@gmail.com</a><a href="https://wa.me/+2250758649684" target="_blank" rel="noreferrer" className="btn btn-secondary liquid-btn" style={{width:'auto',textDecoration:'none'}}>WhatsApp Messenger: wa.me/+2250758649684</a></div></div></div>}
+{page==='login'&&<div className="fadeUp"><div className="card liquid-card" style={{maxWidth:480,margin:'0 auto'}}><h1>{t.loginTitle}</h1><div style={{marginTop:16}}><b>{t.language} — {t.chooseLang}</b><div style={{marginTop:8}}><LangButtons /></div></div><form onSubmit={handleLogin}><label style={{display:'block',marginTop:16}}>{t.email}</label><input className="input" style={{marginTop:8}} type="email" value={email} onChange={e=>setEmail(e.target.value)} required /><label style={{display:'block',marginTop:16}}>{t.password}</label><input className="input" style={{marginTop:8}} type="password" value={password} onChange={e=>setPassword(e.target.value)} required />{authMsg&&<p style={{marginTop:12,color:'var(--error)'}}>{authMsg}</p>}<button className="btn btn-primary liquid-btn" style={{marginTop:16}} type="submit">{t.loginTitle}</button></form><button className="btn btn-secondary liquid-btn" style={{marginTop:12}} onClick={handleGoogle}>{t.google}</button><div style={{display:'flex',justifyContent:'space-between',marginTop:12,flexWrap:'wrap',gap:8}}><button className="btn-ghost" onClick={handleReset}>{t.forgot}</button><button className="btn-ghost" onClick={()=>go('signup')}>{t.noAccount}</button></div></div></div>}
+{page==='signup'&&<div className="fadeUp"><div className="card liquid-card" style={{maxWidth:480,margin:'0 auto'}}><h1>{t.signupTitle}</h1><div style={{marginTop:16}}><b>{t.language} — {t.chooseLang}</b><div style={{marginTop:8}}><LangButtons /></div></div><form onSubmit={handleSignup}><label style={{display:'block',marginTop:16}}>{t.pseudo}</label><input className="input" style={{marginTop:8}} value={pseudo} onChange={e=>setPseudo(e.target.value)} required /><label style={{display:'block',marginTop:16}}>{t.email}</label><input className="input" style={{marginTop:8}} type="email" value={email} onChange={e=>setEmail(e.target.value)} required /><label style={{display:'block',marginTop:16}}>{t.password}</label><input className="input" style={{marginTop:8}} type="password" value={password} onChange={e=>setPassword(e.target.value)} required />{authMsg&&<p style={{marginTop:12}}>{authMsg}</p>}<button className="btn btn-primary liquid-btn" style={{marginTop:16}} type="submit">{t.createAccount}</button></form><button className="btn btn-secondary liquid-btn" style={{marginTop:12}} onClick={handleGoogle}>{t.google}</button><button className="btn-ghost" style={{marginTop:12}} onClick={()=>go('login')}>{t.hasAccount}</button></div></div>}
+{page==='account'&&<div className="fadeUp"><div className="card liquid-card"><h1>{t.account}</h1><p style={{marginTop:8}}>{t.email} : {user?.email||'—'}</p><p>{t.pseudo} : {user?.user_metadata?.pseudo||'—'}</p><p>{t.currentPack} {tPackName(lang,currentPack)}</p><div style={{marginTop:16}}><b>{t.language} — {t.chooseLang}</b><div style={{marginTop:8}}><LangButtons /></div></div><button className="btn btn-secondary liquid-btn" style={{width:'auto',marginTop:16}} onClick={logout}>{t.logout}</button></div></div>}
+</main>
+<footer style={{marginTop:32,padding:'24px 0',borderTop:'1px solid var(--glass-border)'}}><div className="container" style={{display:'flex',flexWrap:'wrap',justifyContent:'space-between',gap:16}}><b>PartyRoom</b><div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="btn-ghost" onClick={()=>go('help')}>{t.help}</button><button className="btn-ghost" onClick={()=>go('packs')}>{t.packs}</button><button className="btn-ghost" onClick={()=>go('terms')}>{t.conditions}</button><button className="btn-ghost" onClick={()=>go('privacy')}>{t.privacy}</button><button className="btn-ghost" onClick={()=>go('contact')}>{t.contact}</button></div></div></footer>
+</div>)
+}
