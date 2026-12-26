@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react'
+import { supabase } from './supabaseClient'
+import { KINDS, PROMPTS } from './gamesData'
+
+const UI={fr:{wait:'En attente des autres…',next:'Continuer (hôte)',send:'Valider',round:'Manche',end:'Partie terminée !',quit:'Quitter',three:'Ce jeu demande au moins 3 joueurs.',ok:'Réussi',no:'Raté',you:'À toi de jouer',watch:'Écoute et juge',who:'Qui ?',hidden:'Mémorisé ? Écris les mots.',err:'Erreur, réessaie.'},
+en:{wait:'Waiting for the others…',next:'Continue (host)',send:'Submit',round:'Round',end:'Game over!',quit:'Quit',three:'This game needs at least 3 players.',ok:'Success',no:'Failed',you:'Your turn',watch:'Listen and judge',who:'Who?',hidden:'Got them? Type the words.',err:'Error, try again.'},
+es:{wait:'Esperando a los demás…',next:'Continuar (anfitrión)',send:'Enviar',round:'Ronda',end:'¡Fin de la partida!',quit:'Salir',three:'Este juego necesita al menos 3 jugadores.',ok:'Logrado',no:'Fallado',you:'Te toca',watch:'Escucha y juzga',who:'¿Quién?',hidden:'¿Memorizado? Escribe las palabras.',err:'Error, inténtalo otra vez.'}}
+type State={round:number;game:number;q:number;phase:'answer'|'vote'|'result'|'end';special:string;scores:Record<string,number>}
+type Row={pseudo:string;answer:string|null;vote_for:string|null;round:number}
+type Props={code:string;me:string;isHost:boolean;players:string[];games:number[];rounds:number;lang:'fr'|'en'|'es';onQuit:()=>void}
+const clean=(s:string)=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+
+export default function Game({code,me,isHost,players,games,rounds,lang,onQuit}:Props){
+  const t=UI[lang]
+  const [st,setSt]=useState<State|null>(null)
+  const [rows,setRows]=useState<Row[]>([])
+  const [text,setText]=useState('')
+  const [hide,setHide]=useState(false)
+
+  async function save(n:State){
+    const {error}=await supabase.from('game_state').upsert({room_code:code,data:n},{onConflict:'room_code'})
+    if(error) alert(t.err); else setSt(n)
+  }
+  function newRound(round:number,scores:Record<string,number>){
+    const game=games[(round-1)%games.length]??0
+    const k=KINDS[game]
+    const special=k==='judge'||k==='mind'?players[(round-1)%players.length]:k==='hidden'||k==='guess'?players[Math.floor(Math.random()*players.length)]:''
+    return save({round,game,q:Math.floor(Math.random()*PROMPTS.fr[game].length),phase:k==='judge'||k==='who'?'vote':'answer',special,scores})
+  }
+  useEffect(()=>{ if(isHost) supabase.from('game_answers').delete().eq('room_code',code).then(()=>newRound(1,{})) },[])
+  useEffect(()=>{
+    const load=async()=>{
+      const a=await supabase.from('game_state').select('data').eq('room_code',code).maybeSingle()
+      if(a.data?.data) setSt(a.data.data)
+      const b=await supabase.from('game_answers').select('pseudo,answer,vote_for,round').eq('room_code',code)
+      if(b.data) setRows(b.data)
+    }
+    load(); const id=setInterval(load,2000); return ()=>clearInterval(id)
+  },[code])
+  useEffect(()=>{ setText(''); setHide(false); if(st?.game!==14) return; const id=setTimeout(()=>setHide(true),8000); return ()=>clearTimeout(id) },[st?.round,st?.game])
+
+  if(!st) return <div className="card">{t.wait}</div>
+  const k=KINDS[st.game]
+  const [a,b]=PROMPTS[lang][st.game][st.q].split('|')
+  const now=rows.filter(r=>r.round===st.round)
+  const mine=now.find(r=>r.pseudo===me)
+  const done=st.phase==='answer'?mine?.answer!=null:mine?.vote_for!=null
+  async function send(v:string){
+    if(!v.trim()) return
+    const row:any={room_code:code,pseudo:me,round:st!.round,...(st!.phase==='answer'?{answer:v}:{vote_for:v})}
+    const {error}=await supabase.from('game_answers').upsert(row,{onConflict:'room_code,pseudo,round'})
+    if(error) alert(t.err); else setRows([...rows.filter(r=>!(r.pseudo===me&&r.round===st!.round)),{answer:null,vote_for:null,...mine,...row}])
+  }
+  function next(){
+    const s=st!
+    if(s.phase==='result') return s.round>=rounds?save({...s,phase:'end'}):newRound(s.round+1,s.scores)
+    if(s.phase==='answer'&&(k==='hidden'||k==='best'||k==='guess')) return save({...s,phase:'vote'})
+    const sc={...s.scores}, add=(p:string,n=1)=>{ sc[p]=(sc[p]??0)+n }
+    const votes:Record<string,number>={}
+    now.forEach(r=>{ if(r.vote_for) votes[r.vote_for]=(votes[r.vote_for]??0)+1 })
+    const max=Math.max(0,...Object.values(votes))
+    if(k==='hidden'){ const top=Object.keys(votes).filter(p=>votes[p]===max); if(top.length===1&&top[0]===s.special) now.forEach(r=>{ if(r.vote_for===s.special&&r.pseudo!==s.special) add(r.pseudo) }); else add(s.special,2) }
+    if(k==='best') now.forEach(r=>{ if(r.vote_for&&r.vote_for!==r.pseudo) add(r.vote_for) })
+    if(k==='who') Object.keys(votes).filter(p=>votes[p]===max).forEach(p=>add(p))
+    if(k==='guess') now.forEach(r=>{ if(r.vote_for===s.special&&r.pseudo!==s.special) add(r.pseudo) })
+    if(k==='judge'&&(votes.ok??0)>(votes.no??0)) add(s.special)
+    if(k==='match') now.forEach(r=>{ if(now.some(o=>o.pseudo!==r.pseudo&&clean(o.answer??'')===clean(r.answer??''))) add(r.pseudo,2) })
+    if(k==='quiz') now.forEach(r=>{ const said=clean(r.answer??'').split(/[\s,;]+/); add(r.pseudo,clean(b).split(' ').filter(w=>said.includes(w)).length) })
+    if(k==='mind'){ const truth=now.find(r=>r.pseudo===s.special)?.answer; now.forEach(r=>{ if(r.pseudo!==s.special&&truth&&r.answer===truth) add(r.pseudo,2) }) }
+    return save({...s,phase:'result',scores:sc})
+  }
+  const btn=(value:string,label:string)=><button key={value} className="btn btn-secondary" style={{width:'100%',marginTop:8}} onClick={()=>send(value)}>{label}</button>
+  const prompt=k==='hidden'?(me===st.special?b:a):k==='judge'?(me===st.special?a:t.watch):k==='mind'?`${st.special} : ${a} / ${b} ?`:k==='quiz'?(st.game===14&&hide?t.hidden:a):a
+  const ranking=players.map(p=>[p,st.scores[p]??0] as const).sort((x,y)=>y[1]-x[1])
+
+  return <div className="card fadeUp" style={{textAlign:'center'}}>
+    <p>{t.round} {st.round} / {rounds}</p>
+    {st.phase==='end'&&<h2>{t.end}</h2>}
+    {(st.phase==='answer'||st.phase==='vote')&&<>
+      <h2 style={{margin:'12px 0'}}>{prompt}</h2>
+      {k==='hidden'&&players.length<3&&<p>{t.three}</p>}
+      {k==='judge'&&<p>{st.special}{me===st.special?' · '+t.you:''}</p>}
+      {k==='guess'&&st.phase==='vote'&&<p>« {now.find(r=>r.pseudo===st.special)?.answer} » · {t.who}</p>}
+      {k==='hidden'&&st.phase==='vote'&&now.map(r=><p key={r.pseudo}><b>{r.pseudo}</b> : {r.answer}</p>)}
+      {done?<p>{t.wait} ({now.filter(r=>st.phase==='answer'?r.answer!=null:r.vote_for!=null).length}/{players.length})</p>
+      :st.phase==='answer'?(k==='mind'?<>{btn(a,a)}{btn(b,b)}</>:<><input className="input" value={text} onChange={e=>setText(e.target.value)} /><button className="btn btn-primary" style={{marginTop:8}} onClick={()=>send(text)}>{t.send}</button></>)
+      :k==='judge'?(me!==st.special&&<>{btn('ok','✅ '+t.ok)}{btn('no','❌ '+t.no)}</>)
+      :k==='best'?now.filter(r=>r.pseudo!==me&&r.answer).map(r=>btn(r.pseudo,r.answer!))
+      :players.filter(p=>p!==me).map(p=>btn(p,p))}
+    </>}
+    {st.phase==='result'&&<>{(k==='hidden'||k==='guess')&&<h2>🎯 {st.special}</h2>}{k==='quiz'&&<h2>✅ {b}</h2>}{now.filter(r=>r.answer).map(r=><p key={r.pseudo}><b>{r.pseudo}</b> : {r.answer}</p>)}</>}
+    {(st.phase==='result'||st.phase==='end')&&ranking.map(([p,n])=><p key={p}>{p} : {n}</p>)}
+    {isHost&&st.phase!=='end'&&<button className="btn btn-primary" style={{marginTop:16}} onClick={next}>{t.next}</button>}
+    <button className="btn btn-ghost" style={{marginTop:8}} onClick={onQuit}>{t.quit}</button>
+  </div>
+}
