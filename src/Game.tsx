@@ -8,6 +8,10 @@ es:{wait:'Esperando a los demás…',next:'Continuar (anfitrión)',send:'Enviar'
 type State={round:number;game:number;q:number;phase:'answer'|'vote'|'result'|'end';special:string;scores:Record<string,number>}
 type Row={pseudo:string;answer:string|null;vote_for:string|null;round:number}
 type Props={code:string;me:string;isHost:boolean;players:string[];games:number[];rounds:number;lang:'fr'|'en'|'es';onQuit:()=>void}
+const VOTE:Record<'fr'|'en'|'es',Partial<Record<string,string>>>={
+fr:{hidden:'Un joueur a reçu une question différente. Vote pour celui que tu soupçonnes.',best:'Vote pour la réponse que tu préfères.',who:'Vote pour la personne qui correspond le mieux.',guess:'Devine qui a écrit ce message.',judge:'Le joueur a-t-il réussi son défi ?'},
+en:{hidden:'One player got a different question. Vote for your suspect.',best:'Vote for the answer you like best.',who:'Vote for the person who fits best.',guess:'Guess who wrote this message.',judge:'Did the player complete the challenge?'},
+es:{hidden:'Un jugador recibió una pregunta distinta. Vota al sospechoso.',best:'Vota la respuesta que más te guste.',who:'Vota a quien mejor encaje.',guess:'Adivina quién escribió este mensaje.',judge:'¿El jugador ha superado el reto?'}}
 const clean=(s:string)=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 
 export default function Game({code,me,isHost,players,games,rounds,lang,onQuit}:Props){
@@ -81,6 +85,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit}:P
       {k==='hidden'&&players.length<3&&<p>{t.three}</p>}
       {k==='judge'&&<p>{st.special}{me===st.special?' · '+t.you:''}</p>}
       {k==='guess'&&st.phase==='vote'&&<p>« {now.find(r=>r.pseudo===st.special)?.answer} » · {t.who}</p>}
+      {st.phase==='vote'&&<p style={{marginBottom:8}}><b>🗳️ {VOTE[lang][k]}</b></p>}
       {k==='hidden'&&st.phase==='vote'&&now.map(r=><p key={r.pseudo}><b>{r.pseudo}</b> : {r.answer}</p>)}
       {done?<p>{t.wait} ({now.filter(r=>st.phase==='answer'?r.answer!=null:r.vote_for!=null).length}/{players.length})</p>
       :st.phase==='answer'?(k==='mind'?<>{btn(a,a)}{btn(b,b)}</>:<><input className="input" value={text} onChange={e=>setText(e.target.value)} /><button className="btn btn-primary" style={{marginTop:8}} onClick={()=>send(text)}>{t.send}</button></>)
