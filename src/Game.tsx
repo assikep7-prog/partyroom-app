@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
-import { KINDS, PROMPTS } from './gamesData'
+import { HOWTO, KINDS, PROMPTS } from './gamesData'
 
 const UI={fr:{wait:'En attente des autres…',next:'Continuer (hôte)',send:'Valider',round:'Manche',end:'Partie terminée !',quit:'Quitter',three:'Ce jeu demande au moins 3 joueurs.',ok:'Réussi',no:'Raté',you:'À toi de jouer',watch:'Écoute et juge',who:'Qui ?',hidden:'Mémorisé ? Écris les mots.',err:'Erreur, réessaie.'},
 en:{wait:'Waiting for the others…',next:'Continue (host)',send:'Submit',round:'Round',end:'Game over!',quit:'Quit',three:'This game needs at least 3 players.',ok:'Success',no:'Failed',you:'Your turn',watch:'Listen and judge',who:'Who?',hidden:'Got them? Type the words.',err:'Error, try again.'},
@@ -82,6 +82,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit}:P
     {st.phase==='end'&&<h2>{t.end}</h2>}
     {(st.phase==='answer'||st.phase==='vote')&&<>
       <h2 style={{margin:'12px 0'}}>{prompt}</h2>
+      {st.phase==='answer'&&<p style={{marginBottom:8}}>👉 {HOWTO[lang][st.game]}</p>}
       {k==='hidden'&&players.length<3&&<p>{t.three}</p>}
       {k==='judge'&&<p>{st.special}{me===st.special?' · '+t.you:''}</p>}
       {k==='guess'&&st.phase==='vote'&&<p>« {now.find(r=>r.pseudo===st.special)?.answer} » · {t.who}</p>}
