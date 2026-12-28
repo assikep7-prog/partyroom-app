@@ -1,0 +1,21 @@
+// Vibrations (Android) et confettis
+const PATTERNS={tap:40,turn:[80,60,80],tick:60,soft:150,lose:[400,120,400],caught:[700,150,700,150,900],win:[60,50,60,50,200],champion:[100,60,100,60,100,60,500]}
+export const buzz=(k:keyof typeof PATTERNS)=>{ navigator.vibrate?.(PATTERNS[k]) }
+
+export function confetti(big=false){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const c=document.createElement('canvas'), x=c.getContext('2d')
+  if(!x) return
+  c.width=innerWidth; c.height=innerHeight
+  c.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none'
+  document.body.append(c)
+  const colors=['#2563EB','#FDBA74','#16A34A','#EC4899','#FACC15','#8B5CF6']
+  const bits=Array.from({length:big?260:130},(_,i)=>({x:Math.random()*c.width,y:-Math.random()*c.height*.7,vx:Math.random()*4-2,vy:2+Math.random()*4,r:Math.random()*6,color:colors[i%colors.length]}))
+  const end=performance.now()+(big?5000:2800)
+  function frame(now:number){
+    x!.clearRect(0,0,c.width,c.height)
+    for(const b of bits){ b.x+=b.vx; b.y+=b.vy; b.r+=.15; x!.fillStyle=b.color; x!.save(); x!.translate(b.x,b.y); x!.rotate(b.r); x!.fillRect(-4,-2,9,5*Math.abs(Math.cos(b.r))+1); x!.restore() }
+    if(now<end) requestAnimationFrame(frame); else c.remove()
+  }
+  requestAnimationFrame(frame)
+}

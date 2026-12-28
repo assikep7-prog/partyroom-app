@@ -1,23 +1,28 @@
 import { useEffect, useState } from 'react'
 type Zone='Afrique'|'EuropeAsie'|'AmeriqueAutres'
-// prix hôte puis joueur : [Soirée, Annuel]
 const PRICE:Record<Zone,[string,string][]>={Afrique:[['1500 F','1000 F'],['12000 F','10000 F']],EuropeAsie:[['4 €','3 €'],['50 €','35 €']],AmeriqueAutres:[['5 $','4 $'],['55 $','45 $']]}
-const TXT={fr:{ad:'Publicité',names:['Pack Soirée','Pack Annuel'],lines:['15 jeux · sans publicité','20 jeux · tout débloqué'],host:'Hôte',player:'Joueur',more:'Découvre les offres dans le menu Packs.'},
-en:{ad:'Advertisement',names:['Party Pack','Annual Pack'],lines:['15 games · no ads','All 20 games unlocked'],host:'Host',player:'Player',more:'See the offers in the Packs menu.'},
-es:{ad:'Publicidad',names:['Pack Fiesta','Pack Anual'],lines:['15 juegos · sin publicidad','Los 20 juegos desbloqueados'],host:'Anfitrión',player:'Jugador',more:'Mira las ofertas en el menú Packs.'}}
-const IMG=['/games/06-tribunal-jour.jpg','/games/16-fantome-jour.jpg']
+const TXT={fr:{ad:'Publicité',names:['Soirée','Annuel'],hook:['Passe à la vitesse supérieure','Débloque absolument tout'],perks:[['15 jeux','Sans publicité','Manches personnalisables'],['20 jeux','Tout débloqué','Support prioritaire']],host:'Hôte',player:'Joueur',more:'Disponible dans Packs'},
+en:{ad:'Advertisement',names:['Party','Annual'],hook:['Take your night further','Unlock absolutely everything'],perks:[['15 games','No ads','Custom rounds'],['20 games','Everything unlocked','Priority support']],host:'Host',player:'Player',more:'Available in Packs'},
+es:{ad:'Publicidad',names:['Fiesta','Anual'],hook:['Lleva tu noche más lejos','Desbloquéalo todo'],perks:[['15 juegos','Sin publicidad','Rondas a tu gusto'],['20 juegos','Todo desbloqueado','Soporte prioritario']],host:'Anfitrión',player:'Jugador',more:'Disponible en Packs'}}
+const IMG=['/games/06-tribunal-nuit.jpg','/games/16-fantome-nuit.jpg']
+const BG=['linear-gradient(160deg,#1D4ED8,#0B1120 75%)','linear-gradient(160deg,#7C3AED,#0B1120 75%)']
 
 export default function Ad({secs,lang,zone,onDone}:{secs:number;lang:'fr'|'en'|'es';zone:Zone;onDone:()=>void}){
   const [left,setLeft]=useState(secs)
   useEffect(()=>{ if(left<=0){ onDone(); return } const id=setTimeout(()=>setLeft(left-1),1000); return ()=>clearTimeout(id) },[left])
-  const t=TXT[lang], i=Math.floor((secs-left)/5)%2
-  return <div role="dialog" aria-modal="true" style={{position:'fixed',inset:0,zIndex:50,overflowY:'auto',background:'var(--background)',padding:20,textAlign:'center'}}>
-    <p>{t.ad} · {left}s</p>
-    <div key={i} className="card fadeUp" style={{maxWidth:420,margin:'16px auto'}}>
-      <img className="game-img" src={IMG[i]} alt="" />
-      <h2>{t.names[i]}</h2><p style={{margin:'8px 0'}}>{t.lines[i]}</p>
-      <h3>{t.host} : {PRICE[zone][i][0]}</h3><h3>{t.player} : {PRICE[zone][i][1]}</h3>
+  const t=TXT[lang], i=Math.floor((secs-left)/7)%2
+  return <div role="dialog" aria-modal="true" style={{position:'fixed',inset:0,zIndex:50,overflowY:'auto',background:BG[i],color:'#fff',padding:20}}>
+    <div style={{maxWidth:420,margin:'0 auto'}}>
+      <div style={{height:4,borderRadius:4,background:'rgba(255,255,255,.2)'}}><div style={{height:4,borderRadius:4,background:'#fff',width:`${(secs-left)/secs*100}%`,transition:'width 1s linear'}} /></div>
+      <p style={{margin:'8px 0 16px',opacity:.7,fontSize:12}}>{t.ad} · {left}s</p>
+      <div key={i} className="fadeUp">
+        <img src={IMG[i]} alt="" style={{width:'100%',height:200,objectFit:'cover',borderRadius:28}} />
+        <p style={{marginTop:16,color:'#FDBA74',fontWeight:700}}>PartyRoom {t.names[i]}</p>
+        <h2 style={{margin:'4px 0 12px'}}>{t.hook[i]}</h2>
+        {t.perks[i].map(p=><p key={p} style={{fontSize:17,lineHeight:'30px'}}>✓ {p}</p>)}
+        <div style={{display:'flex',gap:10,marginTop:16}}>{[t.host,t.player].map((r,n)=><div key={r} style={{flex:1,padding:14,borderRadius:20,border:'1px solid rgba(255,255,255,.4)',textAlign:'center'}}>{r}<h3>{PRICE[zone][i][n]}</h3></div>)}</div>
+        <p style={{marginTop:12,textAlign:'center',opacity:.8}}>{t.more}</p>
+      </div>
     </div>
-    <p>{t.more}</p>
   </div>
 }
