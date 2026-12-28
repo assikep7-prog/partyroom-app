@@ -21,6 +21,8 @@ const OUT={fr:[['🎯 Intrus démasqué !','😈 L’intrus s’est échappé !'
 const clean=(s:string)=>s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 
 // compare la réponse aux réponses acceptées, dans les 3 langues
+// publicités coupées jusqu’à nouvel ordre : remettre true pour les réactiver
+const ADS:boolean=false
 const typed=(g:number)=>g===3||g===4
 const playPhase=(g:number)=>(KINDS[g]==='judge'&&!typed(g))||KINDS[g]==='who'||VOTE_ONLY.includes(KINDS[g])?'vote' as const:'answer' as const
 function isRight(g:number,q:number,said:string){
@@ -67,7 +69,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
   useEffect(()=>{ setText(''); setHide(false); if(st?.game!==14) return; const id=setTimeout(()=>setHide(true),8000); return ()=>clearTimeout(id) },[st?.round,st?.game])
 
   // comptes gratuits : 60 s après chaque manche, 30 s avant de rejouer
-  useEffect(()=>{ const p=before.current; before.current=st; if(!free||!p||!st) return
+  useEffect(()=>{ const p=before.current; before.current=st; if(!ADS||!free||!p||!st) return
     if(p.phase==='end'&&st.phase!=='end') setAd(30)
     else if(st.round>p.round) setAd(st.game!==p.game?30:15)
     else if(st.phase==='end'&&p.phase!=='end') setAd(15) },[st?.round,st?.phase])
@@ -80,14 +82,14 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
     else if(st.phase==='result'){ play('roll'); const {round,out,gain,special,game}=st; const id=setTimeout(()=>{ setRevealed(round)
       if((gain?.[me]??0)>0){ play('win'); confetti(); buzz('win') }
       else { play('lose'); buzz(KINDS[game]==='hidden'&&special===me&&out==='win'?'caught':'lose') } },3000); return ()=>clearTimeout(id) }
-    else if(st.phase==='intro'){ play('go'); buzz('soft') }
-    else { setRevealed(0); if(old) play('next'); if(KINDS[st.game]==='judge'&&st.special===me) buzz('turn') } },[st?.round,st?.phase])
-  useEffect(()=>{ if(run&&st?.phase==='answer'&&secs>0&&secs<=3){ play('tick'); buzz('tick') } },[secs])
+    else if(st.phase==='intro'){ play('next'); buzz('soft') }
+    else { setRevealed(0); if(old.endsWith('intro')){ play('go'); confetti(); buzz('start') } else if(old){ play('next'); buzz('tap') } if(KINDS[st.game]==='judge'&&st.special===me) buzz('turn') } },[st?.round,st?.phase])
+  useEffect(()=>{ if(run&&st?.phase==='answer'&&secs>0&&secs<=5){ play('tick'); buzz('tick') } },[secs])
 
   // l’hôte avance automatiquement quand tout le monde a joué
   useEffect(()=>{ if(!boss||!st||(st.phase!=='answer'&&st.phase!=='vote')||players.length<2) return
     const kk=KINDS[st.game], alone=st.phase==='answer'&&(typed(st.game)||kk==='phantom'||kk==='faces')
-    const need=NEW.includes(kk)?players.filter(p=>active(kk,st.phase,p,st.special)).length:alone?1:kk==='judge'||kk==='phantom'||kk==='faces'?players.length-1:players.length
+    const need=NEW.includes(kk)?players.filter(p=>active(kk,st.phase,p,st.special,players)).length:alone?1:kk==='judge'||kk==='phantom'||kk==='faces'?players.length-1:players.length
     const count=rows.filter(r=>r.round===st.round&&(st.phase==='answer'?r.answer!=null:r.vote_for!=null)).length
     const key=st.round+st.phase
     if(count>=need&&auto.current!==key){ auto.current=key; next() } },[rows,st?.round,st?.phase])
@@ -110,7 +112,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
   const done=st.phase==='answer'?mine?.answer!=null:mine?.vote_for!=null
   async function send(v:string){
     if(!v.trim()) return
-    buzz('tap')
+    buzz('tap'); play('send')
     const row:any={room_code:code,pseudo:me,round:st!.round,...(st!.phase==='answer'?{answer:v}:{vote_for:v})}
     const {error}=await supabase.from('game_answers').upsert(row,{onConflict:'room_code,pseudo,round'})
     if(error) alert(t.err); else setRows([...rows.filter(r=>!(r.pseudo===me&&r.round===st!.round)),{answer:null,vote_for:null,...mine,...row}])
@@ -143,7 +145,19 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
       const word=clean(truth.split(/\s+/)[Number(r.vote_for)]??'')
       if((['fr','en','es'] as const).some(l=>word.includes(clean(PROMPTS[l][s.game][s.q].split('|')[1])))) add(r.pseudo,3); else add(s.special,2) })
     if(k==='faces') now.forEach(r=>{ if(r.pseudo===s.special||r.vote_for==null) return; if(r.vote_for==='2') add(r.pseudo,3); else add(s.special,2) })
-    if(NEW.includes(k)) points(k,s.q,s.special,now,add)
+    if(NEW.includes(k)) points(k,s.q,s.special,now,add,players)
+    // bonus des jeux à abonnement (lots B et C)
+    const voters=now.filter(r=>r.vote_for!=null&&r.pseudo!==s.special), said=now.filter(r=>r.answer!=null)
+    const everyone=(list:Row[],test:(r:Row)=>boolean)=>list.length>1&&list.every(test)
+    if(k==='never'){ const yes=said.filter(r=>r.answer![0]==='y').length, gap=(r:Row)=>Math.abs(Number(r.answer!.slice(1))-yes), best=Math.min(...said.map(gap)); if(best>0) said.filter(r=>gap(r)===best).forEach(r=>add(r.pseudo)) }
+    if(k==='guess') voters.forEach(r=>{ if(r.vote_for!==s.special) add(s.special) })
+    if(k==='match'&&everyone(said,r=>clean(r.answer!)===clean(said[0].answer!))) said.forEach(r=>add(r.pseudo,3))
+    if(k==='chain') said.forEach(r=>add(r.pseudo))
+    if(k==='quiz') said.forEach(r=>{ const w=clean(r.answer!).split(/[\s,;]+/); if(clean(b).split(' ').every(x=>w.includes(x))) add(r.pseudo,3) })
+    if(k==='phantom'&&voters.length>1&&(sc[s.special]??0)-(s.scores[s.special]??0)===voters.length*2) add(s.special,3)
+    if(k==='faces'&&everyone(voters,r=>r.vote_for!=='2')) add(s.special,3)
+    if(k==='coop'&&said.length>1&&said.every(r=>(sc[r.pseudo]??0)-(s.scores[r.pseudo]??0)===4)) said.forEach(r=>add(r.pseudo,2))
+    if(k==='mind'&&everyone(now.filter(r=>r.pseudo!==s.special),r=>r.answer===truth)) add(s.special,3)
     let out:State['out']=''
     if(k==='hidden'){ const top=Object.keys(votes).filter(p=>votes[p]===max); out=top.length===1&&top[0]===s.special?'win':'lose' }
     if(k==='judge') out=(typed(s.game)?isRight(s.game,s.q,now.find(r=>r.pseudo===s.special)?.answer??''):(votes.ok??0)>(votes.no??0))?'win':'lose'
@@ -160,7 +174,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
   if(st.phase==='intro') return <div className="card fadeUp" style={{textAlign:'center'}}><p>🎮 {Math.floor((st.round-1)/rounds)+1} / {games.length}</p><h2 style={{margin:'12px 0'}}>{names[st.game]}</h2><p style={{fontSize:17,lineHeight:'26px'}}>📜 {RULES[lang][st.game]||HOWTO[lang][st.game]}</p>{boss?<button className="btn btn-primary" style={{marginTop:20,width:'100%'}} onClick={next}>▶ {t.start}</button>:<p style={{marginTop:20}}>{t.wait}</p>}</div>
   const own=NEW.includes(k)||k==='phantom'||k==='faces'||k==='mind'
   const alone=st.phase==='answer'&&(typed(st.game)||k==='phantom'||k==='faces')
-  const inPlay=(p:string)=>NEW.includes(k)?active(k,st.phase,p,st.special):alone?p===st.special:k==='judge'||k==='phantom'||k==='faces'?p!==st.special:true
+  const inPlay=(p:string)=>NEW.includes(k)?active(k,st.phase,p,st.special,players):alone?p===st.special:k==='judge'||k==='phantom'||k==='faces'?p!==st.special:true
   const shown=revealed===st.round
   return <div className="card fadeUp" style={{textAlign:'center'}}>
     <p>🎮 {Math.floor((st.round-1)/rounds)+1} / {games.length} · {t.round} {(st.round-1)%rounds+1} / {rounds}</p>
@@ -193,7 +207,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
     {!own&&st.phase==='result'&&shown&&<>{(k==='hidden'||k==='guess')&&<h2>🎯 {st.special}</h2>}{k==='quiz'&&<h2>✅ {b}</h2>}{now.filter(r=>r.answer).map(r=><p key={r.pseudo}><b>{r.pseudo}</b> : {k==='choice'?(r.answer==='A'?a:b):r.answer}</p>)}</>}
     {st.phase==='result'&&shown&&typed(st.game)&&<><h3 style={{marginTop:12}}>❓ {a}</h3><h2>{isRight(st.game,st.q,now.find(r=>r.pseudo===st.special)?.answer??'')?'✅':'❌'} {b.split('/')[0]}</h2></>}
     {st.phase==='end'&&<div style={{display:'flex',alignItems:'flex-end',justifyContent:'center',gap:8,margin:'16px 0'}}>{[1,0,2].map(i=>ranking[i]&&<div key={i} className="fadeUp" style={{flex:1,maxWidth:110,animationDelay:`${(2-i)*.6}s`}}><p style={{overflowWrap:'anywhere'}}><b>{ranking[i][0]}</b><br/>{ranking[i][1]} pts</p><div style={{height:[120,85,60][i],borderRadius:'16px 16px 0 0',background:'var(--primary)',fontSize:32,display:'flex',alignItems:'center',justifyContent:'center'}}>{['🥇','🥈','🥉'][i]}</div></div>)}</div>}
-    {((st.phase==='result'&&shown)||st.phase==='end')&&ranking.map(([p,n])=><p key={p}>{p} : {n}</p>)}
+    {((st.phase==='result'&&shown)||st.phase==='end')&&ranking.map(([p,n])=><p key={p}>{p} : {n}{st.phase==='result'&&<b style={{color:(st.gain?.[p]??0)>0?'var(--success)':'var(--error)'}}> (+{st.gain?.[p]??0})</b>}</p>)}
     {boss&&st.phase!=='end'&&<button className="btn btn-primary" style={{marginTop:16}} onClick={next}>{st.phase==='answer'||st.phase==='vote'?t.force:t.next}</button>}
     {boss&&st.phase==='end'&&<button className="btn btn-primary" style={{marginTop:16}} onClick={replay}>🔁 {t.again}</button>}
     <button className="btn btn-ghost" style={{marginTop:8}} onClick={onQuit}>{t.quit}</button>
