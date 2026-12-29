@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://partyroom-app-agxb.vercel.app/sitemap.xml

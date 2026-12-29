@@ -1,0 +1,6 @@
+# PartyRoom
+
+> PartyRoom : jeux de soirée en ligne entre amis. 20 jeux, sans installation. Online party games with friends. Juegos de fiesta online.
+
+Site: https://partyroom-app-agxb.vercel.app/
+Create a room, share the code, play with friends in the browser. 20 games. French, English, Spanish.
