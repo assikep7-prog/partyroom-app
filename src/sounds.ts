@@ -1,11 +1,25 @@
 // Sons synthétisés : une signature par émotion
 let ctx:AudioContext|null=null
+// vrais fichiers dans public/sounds/ : nom.mp3, puis nom2.mp3, nom3.mp3 pour varier
+const NAMES=['go','win','lose','next','end','tick','roll','pop','send','over']
+const files:Record<string,AudioBuffer[]>={}
+let loaded=false
+async function load(c:AudioContext){
+  for(const n of NAMES) for(const v of ['','2','3']){
+    try{ const r=await fetch(`/sounds/${n}${v}.mp3`); if(!r.ok) break
+      const buf=await c.decodeAudioData(await r.arrayBuffer()); (files[n]??=[]).push(buf) }catch{ break }
+  }
+}
 function unlock(){
-  const s=(navigator as any).audioSession; if(s) s.type='playback' // iPhone : joue aussi en mode silencieux
+  const session=(navigator as any).audioSession; if(session) session.type='playback' // iPhone en mode silencieux
   ctx??=new AudioContext()
-  if(ctx.state!=='running') ctx.resume()
+  if(ctx.state!=='running'){ ctx.resume()
+    // iPhone : un son vide pendant le toucher débloque l'audio
+    const src=ctx.createBufferSource(); src.buffer=ctx.createBuffer(1,1,22050); src.connect(ctx.destination); src.start() }
+  if(!loaded){ loaded=true; load(ctx) }
 }
 for(const e of ['pointerdown','touchend','click','keydown']) window.addEventListener(e,unlock)
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) ctx?.resume() })
 
 function tone(freq:number,at:number,len:number,type:OscillatorType='sine',vol=.2,to=freq){
   if(!ctx) return
@@ -24,8 +38,12 @@ function noise(at:number,len:number,freq:number,vol:number){
 }
 const applause=(at:number,n:number)=>{ for(let i=0;i<n;i++) noise(at+Math.random()*1.6,.05,1200+Math.random()*2000,.25) }
 
-export type Sound='go'|'win'|'lose'|'next'|'end'|'tick'|'roll'|'pop'|'send'
+export type Sound='go'|'win'|'lose'|'next'|'end'|'tick'|'roll'|'pop'|'send'|'over'
 export function play(s:Sound){
+  const list=files[s]
+  if(ctx&&list?.length){ const src=ctx.createBufferSource(); src.buffer=list[Math.floor(Math.random()*list.length)]; src.connect(ctx.destination); src.start(); return }
+  // sans fichier : son de secours synthétisé
+  if(s==='over') s='lose'
   if(s==='pop'){ noise(0,.18,900,1.2); tone(140,0,.2,'sine',.4,50); for(let i=0;i<14;i++) noise(.1+Math.random()*.6,.03,4000+Math.random()*3000,.3) }
   if(s==='go'){ [0,.3,.6].forEach(a=>tone(440,a,.15,'triangle',.25)); [523,659,784].forEach(f=>tone(f,.9,.7,'sawtooth',.09)) }
   if(s==='win'){ [523,659,784].forEach((f,i)=>tone(f,i*.11,.16,'sawtooth',.12)); [784,988,1175].forEach(f=>tone(f,.36,.8,'triangle',.14)); applause(.4,45) }

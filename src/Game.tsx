@@ -78,7 +78,7 @@ export default function Game({code,me,isHost,players,games,rounds,lang,onQuit,fr
   const auto=useRef('')
   const heard=useRef('')
   useEffect(()=>{ if(!st) return; const key=st.round+st.phase; const old=heard.current; if(old===key) return; heard.current=key
-    if(st.phase==='end'){ play('end'); const best=Math.max(...players.map(p=>st.scores[p]??0),0); if(best>0&&(st.scores[me]??0)===best){ confetti(true); buzz('champion') } else buzz('lose') }
+    if(st.phase==='end'){ const best=Math.max(...players.map(p=>st.scores[p]??0),0); if(best>0&&(st.scores[me]??0)===best){ play('end'); confetti(true); buzz('champion') } else { play('over'); buzz('lose') } }
     else if(st.phase==='result'){ play('roll'); const {round,out,gain,special,game}=st; const id=setTimeout(()=>{ setRevealed(round)
       if((gain?.[me]??0)>0){ play('win'); confetti(); buzz('win') }
       else { play('lose'); buzz(KINDS[game]==='hidden'&&special===me&&out==='win'?'caught':'lose') } },3000); return ()=>clearTimeout(id) }

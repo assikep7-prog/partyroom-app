@@ -1,6 +1,6 @@
 // Vibrations (Android) et confettis
 import { play } from './sounds'
-const PATTERNS={tap:40,turn:[80,60,80],tick:60,soft:200,lose:2500,caught:2500,start:[200,80,200,80,500],win:[60,50,60,50,200],champion:[100,60,100,60,100,60,500]}
+const PATTERNS={tap:80,turn:[200,100,200],tick:150,soft:400,lose:2500,caught:2500,start:[200,80,200,80,500],win:[150,80,150,80,400],champion:[200,100,200,100,200,100,900]}
 export const buzz=(k:keyof typeof PATTERNS)=>{ navigator.vibrate?.(PATTERNS[k]) }
 
 export function confetti(big=false){
@@ -21,3 +21,6 @@ export function confetti(big=false){
   }
   requestAnimationFrame(frame)
 }
+
+// chaque bouton touché vibre brièvement
+window.addEventListener('click',e=>{ if((e.target as HTMLElement).closest?.('button')) buzz('tap') })
